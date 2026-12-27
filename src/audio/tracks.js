@@ -7,7 +7,7 @@ const drum = (g = 1, x) => ({ k: 'drum', g, ...x });
 export const TRACKS = {
   // D minor. Slow-burning synth-brass overture: a coast before the weather arrives.
   title: {
-    bpm: 96, root: 2, gain: 1, verb: 'hall', delay: 3, pump: 0.35, wx: [{ t: 'wind', g: 0.22 }, { t: 'rain', g: 0.012 }],
+    bpm: 96, root: 2, gain: 0.283, verb: 'hall', delay: 3, pump: 0.35, wx: [{ t: 'wind', g: 0.22 }, { t: 'rain', g: 0.012 }],
     ch: {
       lead: { k: 'mel', v: 'brass', g: 0.95, rv: 0.35, dl: 0.15 }, low: { k: 'mel', v: 'brass', g: 0.6, rv: 0.3, br: 0.6, pan: -0.25 }, bell: { k: 'arp', v: 'glass', g: 0.48, rv: 0.5, dl: 0.35, c: 74, n: 4, pan: 0.3 },
       pad: { k: 'pad', v: 'pad', g: 0.75, rv: 0.5, c: 62, n: 4, lp: 1300, wob: [0.07, 500], chorus: 1 }, choir: { k: 'pad', v: 'choir', g: 0.42, rv: 0.6, c: 64, n: 3, vowel: 'ah' },
@@ -37,7 +37,7 @@ export const TRACKS = {
 
   // E dorian. Character select: slinky fusion funk, slap bass and tine piano.
   select: {
-    bpm: 114, root: 4, gain: 1, verb: 'room', delay: 3, sw: 0.22, pump: 0.25, wx: [{ t: 'crackle', g: 0.03 }],
+    bpm: 114, root: 4, gain: 0.258, verb: 'room', delay: 3, sw: 0.22, pump: 0.25, wx: [{ t: 'crackle', g: 0.03 }],
     ch: {
       mel: { k: 'mel', v: 'flute', g: 0.83, rv: 0.4, dl: 0.25, pan: 0.1 }, brs: { k: 'comp', v: 'brass', g: 0.6, rv: 0.3, c: 66, n: 3, lay: 1, r: 0.04 }, lead: { k: 'mel', v: 'brass', g: 0.7, rv: 0.3, dl: 0.2, br: 0.8 },
       ep: { k: 'comp', v: 'ep', g: 0.85, rv: 0.2, c: 62, n: 4, chorus: 1, pan: -0.15 }, bass: { k: 'bass', v: 'bass', g: 0.8, lo: 28, gate: 0.75, br: 1.2 }, gtr: { k: 'arp', v: 'steel', g: 0.63, c: 68, n: 4, pan: 0.45, len: 0.6, lay: 1, hp: 400 },
@@ -66,7 +66,7 @@ export const TRACKS = {
 
   // G minor. Night market between stranded trawlers: plucked strings, hand drums, warm brass.
   harbor: {
-    bpm: 108, root: 7, gain: 1, verb: 'room', delay: 3, sw: 0.1, pump: 0.3, wx: [{ t: 'surf', g: 0.05 }, { t: 'wind', g: 0.05 }],
+    bpm: 108, root: 7, gain: 0.278, verb: 'room', delay: 3, sw: 0.1, pump: 0.3, wx: [{ t: 'surf', g: 0.05 }, { t: 'wind', g: 0.05 }],
     ch: {
       str: { k: 'mel', v: 'steel', g: 1.47, rv: 0.3, dl: 0.25, pan: 0.12 }, lead: { k: 'mel', v: 'brass', g: 0.9, rv: 0.3, dl: 0.12, br: 0.75 }, arp: { k: 'arp', v: 'nylon', g: 1.05, c: 66, n: 4, pan: -0.4, rv: 0.2 },
       ep: { k: 'comp', v: 'ep', g: 0.6, rv: 0.2, c: 62, n: 4, chorus: 1 }, pad: { k: 'pad', v: 'pad', g: 0.5, c: 58, n: 3, lp: 1000, rv: 0.4 }, bass: { k: 'bass', v: 'bass', g: 0.78, lo: 28, br: 0.8 },
@@ -96,9 +96,9 @@ export const TRACKS = {
 
   // B minor. Storm front at four in the morning: drum'n'bass with a rotating-beam arpeggio.
   lighthouse: {
-    bpm: 170, root: 11, gain: 1, verb: 'hall', delay: 6, pump: 0.4, wx: [{ t: 'rain', g: 0.03 }, { t: 'wind', g: 0.14 }],
+    bpm: 170, root: 11, gain: 0.268, verb: 'hall', delay: 6, pump: 0.4, wx: [{ t: 'rain', g: 0.03 }, { t: 'wind', g: 0.14 }],
     ch: {
-      lead: { k: 'mel', v: 'brass', g: 0.95, rv: 0.4, dl: 0.2 }, beam: { k: 'arp', v: 'lead', g: 0.71, c: 71, n: 4, len: 0.8, lp: 2400, wob: [0.18, 1500], rv: 0.25, dl: 0.35, pan: 0.2, vib: 0 }, pad: { k: 'pad', v: 'pad', g: 0.7, c: 62, n: 4, lp: 1500, wob: [0.09, 700], chorus: 1, rv: 0.4 },
+      lead: { k: 'mel', v: 'brass', g: 0.95, rv: 0.4, dl: 0.2 }, beam: { k: 'arp', v: 'lead', g: 0.71, r: 0.03, c: 71, n: 4, len: 0.8, lp: 2400, wob: [0.18, 1500], rv: 0.25, dl: 0.35, pan: 0.2, vib: 0 }, pad: { k: 'pad', v: 'pad', g: 0.7, c: 62, n: 4, lp: 1500, wob: [0.09, 700], chorus: 1, rv: 0.4 },
       bass: { k: 'bass', v: 'reese', g: 0.72, lo: 28 }, ep: { k: 'comp', v: 'ep', g: 0.55, c: 66, n: 4, rv: 0.3, dl: 0.25 }, choir: { k: 'pad', v: 'choir', g: 0.4, c: 66, n: 3, vowel: 'oh', rv: 0.6, lay: 2 }, dr: drum(0.85), hi: drum(0.96, { lay: 1 }), rise: { k: 'mel', v: 'riser', g: 0.35, rv: 0.3 },
     },
     kit: { s: ['snareb', 0.84, 0, 1, 0.14] },
@@ -125,7 +125,7 @@ export const TRACKS = {
 
   // C phrygian. The Cut: machinery that nobody switches off.
   dredge: {
-    bpm: 98, root: 0, gain: 1, verb: 'room', delay: 3, pump: 0.45, fb: 0.28, wx: [{ t: 'dust', g: 0.14 }, { t: 'wind', g: 0.05 }],
+    bpm: 98, root: 0, gain: 0.274, verb: 'room', delay: 3, pump: 0.45, fb: 0.28, wx: [{ t: 'dust', g: 0.14 }, { t: 'wind', g: 0.05 }],
     ch: {
       bass: { k: 'bass', v: 'growl', g: 0.62, lo: 24, drive: 2 }, sub: { k: 'bass', v: 'reese', g: 0.4, lo: 24 }, stab: { k: 'comp', v: 'brass', g: 0.55, c: 60, n: 4, rv: 0.25, r: 0.04 }, lead: { k: 'mel', v: 'brass', g: 0.85, rv: 0.3, br: 0.9, det: [-17, 0, 16] },
       org: { k: 'comp', v: 'organ', g: 0.5, c: 65, n: 3, rv: 0.3, drive: 3, lay: 1 }, seq: { k: 'arp', v: 'bass', g: 0.47, c: 55, n: 4, len: 0.6, lay: 1, pan: 0.35, dl: 0.2, br: 1.6 }, dr: drum(0.85), mt: drum(1.14), hi: drum(1.12, { lay: 2 }),
@@ -154,7 +154,7 @@ export const TRACKS = {
 
   // F# minor. The frozen trench: mostly air. Glass, low brass like a far-off horn, brushed half-time.
   iceroad: {
-    bpm: 80, root: 6, gain: 1, verb: 'sea', delay: 6, fb: 0.45, pump: 0.2, wx: [{ t: 'hiss', g: 0.012 }, { t: 'wind', g: 0.1, f: 900, q: 4 }],
+    bpm: 80, root: 6, gain: 0.240, verb: 'sea', delay: 6, fb: 0.45, pump: 0.2, wx: [{ t: 'hiss', g: 0.012 }, { t: 'wind', g: 0.1, f: 900, q: 4 }],
     ch: {
       gl: { k: 'arp', v: 'glass', g: 0.75, c: 78, n: 4, rv: 0.45, dl: 0.35, pan: 0.2, dec: 0.7 }, mel: { k: 'mel', v: 'glass', g: 1.25, rv: 0.45, dl: 0.4, dec: 0.95 }, horn: { k: 'mel', v: 'brass', g: 0.75, br: 0.35, a: 0.12, r: 0.3, rv: 0.5 }, choir: { k: 'pad', v: 'choir', g: 0.5, c: 66, n: 3, vowel: 'oo', rv: 0.5, a: 1 },
       pad: { k: 'pad', v: 'pad', g: 0.6, c: 61, n: 4, lp: 900, wob: [0.05, 400], rv: 0.4, a: 0.9 }, bass: { k: 'bass', v: 'reese', g: 0.72, lo: 28, br: 0.7 }, dr: drum(0.95), tk: drum(1.2, { lay: 1 }), sq: { k: 'arp', v: 'bell', g: 0.56, c: 66, n: 4, rv: 0.3, dl: 0.3, pan: -0.4, dec: 0.18, lay: 2 },
@@ -181,10 +181,10 @@ export const TRACKS = {
 
   // A minor. Radio Free Floor: a chopped break, rave stabs and somebody leaning on the tuning dial.
   rooftop: {
-    bpm: 138, root: 9, gain: 1, verb: 'room', delay: 3, sw: 0.14, pump: 0.35, wx: [{ t: 'crackle', g: 0.09 }, { t: 'drops', g: 0.05 }],
+    bpm: 138, root: 9, gain: 0.242, verb: 'room', delay: 3, sw: 0.14, pump: 0.35, wx: [{ t: 'crackle', g: 0.09 }, { t: 'drops', g: 0.05 }],
     ch: {
       stab: { k: 'comp', v: 'brass', g: 0.62, c: 64, n: 4, r: 0.03, a: 0.004, fd: 0.09, br: 1.3, rv: 0.2, dl: 0.4, det: [-16, 3, 14] }, lead: { k: 'mel', v: 'lead', g: 1.02, rv: 0.2, dl: 0.3, vib: 24 }, ep: { k: 'comp', v: 'ep', g: 0.7, c: 64, n: 4, chorus: 1.4, rv: 0.2, pan: -0.2 },
-      bass: { k: 'bass', v: 'bass', g: 0.85, lo: 28, br: 0.7, q: 7 }, sub: { k: 'bass', v: 'reese', g: 0.35, lo: 28, lay: 1 }, whis: { k: 'mel', v: 'flute', g: 0.49, air: 0.4, vib: 45, rv: 0.4, dl: 0.4, pan: 0.4, reed: 0 }, arp: { k: 'arp', v: 'lead', g: 0.56, c: 76, n: 4, len: 0.5, pan: 0.4, dl: 0.3, lay: 2 },
+      bass: { k: 'bass', v: 'bass', g: 0.85, lo: 28, br: 0.7, q: 7 }, sub: { k: 'bass', v: 'reese', g: 0.35, lo: 28, lay: 1 }, whis: { k: 'mel', v: 'flute', g: 0.49, air: 0.4, vib: 45, rv: 0.4, dl: 0.4, pan: 0.4, reed: 0 }, arp: { k: 'arp', v: 'lead', g: 0.56, r: 0.03, c: 76, n: 4, len: 0.5, pan: 0.4, dl: 0.3, lay: 2 },
       dr: drum(0.95), pc: drum(0.98, { lay: 1 }),
     },
     kit: { k: ['kickb', 0.9, 0, 1, 0.03], s: ['snareb', 0.84, 0, 1, 0.1], z: ['snareb', 0.5, 0.2, 1.4, 0.2] },
@@ -209,7 +209,7 @@ export const TRACKS = {
 
   // F major. Studio Nine: a delighted little bossa for the weather segment. Then the smile stays on too long.
   studio: {
-    bpm: 134, root: 5, gain: 1, verb: 'room', delay: 6, pump: 0.12, wx: [{ t: 'hiss', g: 0.004 }],
+    bpm: 134, root: 5, gain: 0.253, verb: 'room', delay: 6, pump: 0.12, wx: [{ t: 'hiss', g: 0.004 }],
     ch: {
       gtr: { k: 'comp', v: 'nylon', g: 0.8, c: 62, n: 4, str: 0.012, pan: -0.3, rv: 0.15 }, vib: { k: 'mel', v: 'vibes', g: 1.35, rv: 0.25, dl: 0.12, pan: 0.15 }, wh: { k: 'mel', v: 'flute', g: 0.84, rv: 0.3, vib: 30, reed: 0.05, pan: -0.1 }, org: { k: 'comp', v: 'organ', g: 0.85, c: 67, n: 3, rv: 0.2, pan: 0.35 },
       bass: { k: 'bass', v: 'bass', g: 0.85, lo: 29, br: 0.45, q: 1.5 }, bell: { k: 'arp', v: 'glass', g: 0.6, c: 84, n: 3, rv: 0.4 }, choir: { k: 'pad', v: 'choir', g: 0.55, c: 66, n: 4, vowel: 'ah', rv: 0.5, lay: 1 }, brs: { k: 'comp', v: 'brass', g: 0.42, c: 66, n: 4, rv: 0.2, lay: 1, br: 0.8, r: 0.04 },
@@ -243,7 +243,7 @@ export const TRACKS = {
 
   // C minor. A four-mile wall of water: slow choir swells over a driving battery.
   standingsea: {
-    bpm: 148, root: 0, gain: 1, verb: 'sea', delay: 6, pump: 0.4, wx: [{ t: 'surf', g: 0.17 }],
+    bpm: 148, root: 0, gain: 0.189, verb: 'sea', delay: 6, pump: 0.4, wx: [{ t: 'surf', g: 0.17 }],
     ch: {
       choir: { k: 'pad', v: 'choir', g: 0.95, c: 63, n: 4, vowel: 'ah', rv: 0.55, a: 1.1, r: 0.8 }, choirL: { k: 'pad', v: 'choir', g: 0.6, c: 50, n: 2, vowel: 'oh', rv: 0.4, a: 0.9, r: 0.7 }, top: { k: 'mel', v: 'choir', g: 0.75, vowel: 'ah', rv: 0.6, a: 0.16, r: 0.35 }, horn: { k: 'mel', v: 'brass', g: 0.98, rv: 0.4, a: 0.05, r: 0.15 },
       bass: { k: 'bass', v: 'reese', g: 0.7, lo: 24 }, ost: { k: 'arp', v: 'pad', g: 2, a: 0.012, r: 0.05, len: 0.7, c: 60, n: 4, lp: 2400, lay: 1, rv: 0.2 }, gl: { k: 'arp', v: 'glass', g: 0.4, c: 79, n: 4, rv: 0.5, dl: 0.4, lay: 1 }, dr: drum(0.85), tk: drum(0.8), hi: drum(0.96, { lay: 2 }), rise: { k: 'mel', v: 'riser', g: 0.45, rv: 0.4 },
@@ -269,10 +269,10 @@ export const TRACKS = {
 
   // D minor (transposed to the interrupted stage's key). A storm with its coat off.
   ascend: {
-    bpm: 176, root: 2, gain: 1, verb: 'hall', delay: 3, pump: 0.4, wx: [{ t: 'rain', g: 0.03 }, { t: 'wind', g: 0.1 }],
+    bpm: 176, root: 2, gain: 0.250, verb: 'hall', delay: 3, pump: 0.4, wx: [{ t: 'rain', g: 0.03 }, { t: 'wind', g: 0.1 }],
     ch: {
       lead: { k: 'mel', v: 'brass', g: 1, rv: 0.3, dl: 0.2, br: 1.2 }, har: { k: 'mel', v: 'lead', g: 0.66, rv: 0.25, pan: 0.25, dl: 0.15 }, stab: { k: 'comp', v: 'brass', g: 0.55, c: 62, n: 4, r: 0.04, a: 0.006, rv: 0.25, pan: -0.15 }, choir: { k: 'pad', v: 'choir', g: 0.7, c: 65, n: 4, vowel: 'ah', rv: 0.45, a: 0.15, r: 0.3 },
-      bass: { k: 'bass', v: 'growl', g: 0.42, lo: 26, drive: 1.6 }, sub: { k: 'bass', v: 'reese', g: 0.5, lo: 26 }, arp: { k: 'arp', v: 'lead', g: 0.63, c: 74, n: 4, len: 0.6, pan: 0.35, dl: 0.25, lay: 1, vib: 0 }, dr: drum(0.9), hi: drum(0.9, { lay: 1 }), rise: { k: 'mel', v: 'riser', g: 0.35, rv: 0.3 },
+      bass: { k: 'bass', v: 'growl', g: 0.42, lo: 26, drive: 1.6 }, sub: { k: 'bass', v: 'reese', g: 0.5, lo: 26 }, arp: { k: 'arp', v: 'lead', g: 0.63, r: 0.03, c: 74, n: 4, len: 0.6, pan: 0.35, dl: 0.25, lay: 1, vib: 0 }, dr: drum(0.9), hi: drum(0.9, { lay: 1 }), rise: { k: 'mel', v: 'riser', g: 0.35, rv: 0.3 },
     },
     kit: { s: ['snare', 0.7, 0, 1.08, 0.14] },
     pat: {
@@ -297,7 +297,7 @@ export const TRACKS = {
 
   // G minor drifting to B flat. Conversations: tine piano, a held breath, rain a long way off.
   story: {
-    bpm: 74, root: 7, gain: 1, verb: 'hall', delay: 3, sw: 0.12, pump: 0.12, wx: [{ t: 'rain', g: 0.014 }, { t: 'surf', g: 0.06 }],
+    bpm: 74, root: 7, gain: 0.252, verb: 'hall', delay: 3, sw: 0.12, pump: 0.12, wx: [{ t: 'rain', g: 0.014 }, { t: 'surf', g: 0.06 }],
     ch: {
       ep: { k: 'comp', v: 'ep', g: 1, c: 62, n: 4, chorus: 1.2, rv: 0.3, dl: 0.12, str: 0.018 }, mel: { k: 'mel', v: 'ep', g: 1.1, rv: 0.4, dl: 0.3, pan: 0.1, dec: 1.2 }, fl: { k: 'mel', v: 'flute', g: 0.75, rv: 0.5, dl: 0.2, a: 0.08 }, pad: { k: 'pad', v: 'pad', g: 0.7, c: 60, n: 4, lp: 900, wob: [0.06, 350], rv: 0.4, a: 0.8 },
       bass: { k: 'bass', v: 'bass', g: 0.62, lo: 28, br: 0.35, q: 1.2, dec: 1 }, gl: { k: 'arp', v: 'glass', g: 0.56, c: 79, n: 4, rv: 0.5, dl: 0.3, pan: -0.3 }, dr: drum(0.91, { lay: 1 }),
@@ -314,7 +314,7 @@ export const TRACKS = {
 
   // D major. The tide comes in. The title's cell, finally in the light.
   ending: {
-    bpm: 88, root: 2, gain: 1, verb: 'hall', delay: 3, sw: 0.08, pump: 0.25, wx: [{ t: 'surf', g: 0.14 }],
+    bpm: 88, root: 2, gain: 0.242, verb: 'hall', delay: 3, sw: 0.08, pump: 0.25, wx: [{ t: 'surf', g: 0.14 }],
     ch: {
       ep: { k: 'comp', v: 'ep', g: 0.85, c: 64, n: 4, chorus: 1, rv: 0.25, str: 0.014 }, gtr: { k: 'arp', v: 'nylon', g: 1.05, c: 66, n: 4, pan: -0.35, rv: 0.25 }, mel: { k: 'mel', v: 'flute', g: 0.8, rv: 0.45, dl: 0.25 }, lead: { k: 'mel', v: 'brass', g: 0.85, rv: 0.4, dl: 0.2, br: 0.75 }, low: { k: 'mel', v: 'brass', g: 0.5, br: 0.5, rv: 0.3, pan: -0.25 },
       choir: { k: 'pad', v: 'choir', g: 0.6, c: 66, n: 4, vowel: 'ah', rv: 0.6 }, pad: { k: 'pad', v: 'pad', g: 0.6, c: 62, n: 4, lp: 1200, rv: 0.4, a: 0.6 }, bass: { k: 'bass', v: 'bass', g: 0.7, lo: 28, br: 0.5, q: 1.5, dec: 0.9 }, bell: { k: 'arp', v: 'glass', g: 0.45, c: 81, n: 4, rv: 0.5, dl: 0.3, pan: 0.35 }, dr: drum(0.85), rise: { k: 'mel', v: 'riser', g: 0.3, rv: 0.4 },

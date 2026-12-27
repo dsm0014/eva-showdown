@@ -65,6 +65,8 @@ const KINDS = {
   void: (s) => s.tn({ f0: 150, f1: 27, a: 0.02, d: 0.9, g: 0.6 }).ns({ src: 'pink', f0: 2600, f1: 90, a: 0.25, d: 0.5, g: 0.9, q: 2 }).tn({ type: 'triangle', f0: 311, f1: 147, a: 0.15, d: 0.7, g: 0.12 }),
   beam: (s, h) => (h ? s.ns({ f0: 4200, f1: 700, d: 0.3, g: 0.6 }).tn({ type: 'sawtooth', f0: 320, f1: 70, d: 0.3, g: 0.2 }) : s.tn({ type: 'sawtooth', f0: 110, f1: 165, a: 0.02, d: 0.9, g: 0.2, vib: [31, 0.08] }).tn({ type: 'square', f0: 440, f1: 660, a: 0.02, d: 0.8, g: 0.07, vib: [13, 0.04] }).ns({ f0: 1200, f1: 5200, a: 0.05, d: 0.8, g: 0.5, q: 2 })),
 };
+// measured level trims, so that thin sounds carry as well as heavy ones
+const TRIM = { lamp: 1.7, kite: 1.6, gear: 1.2, boulder: 0.75, icicle: 2, spark: 1.8, sunray: 1.6, glass: 2, moon: 1.1, gust: 1.2, satellite: 2, mudwave: 0.7, chain: 1.2, ballLightning: 1.2, hourstone: 1.2, stillwater: 1.6, beam: 1.5 };
 export const PROJECTILES = Object.keys(KINDS);
 
 export class Sfx {
@@ -85,7 +87,7 @@ export class Sfx {
 
   impact(power, form, { pan, kind, counter }) {
     if (!this.ready('hit' + power, 0.035)) return;
-    const p = Math.max(1, Math.min(3, power || 1)), s = this.shot({ pan, g: [0, 0.62, 0.82, 1][p] * (form ? 1.12 : 1), verb: 0.05 + p * 0.06 + (form ? 0.14 : 0), rate: (form ? 0.74 : 1) * R(0.92, 1.08) }, 2 + p); if (!s) return;
+    const p = Math.max(1, Math.min(3, power || 1)), s = this.shot({ pan, g: [0, 0.7, 0.8, 0.88][p] * (form ? 1.05 : 1), verb: 0.05 + p * 0.06 + (form ? 0.14 : 0), rate: (form ? 0.74 : 1) * R(0.92, 1.08) }, 2 + p); if (!s) return;
     s.smp(Math.random() < 0.5 ? 'smack' : 'crack', { g: 0.55 + p * 0.1, r: 1.35 - p * 0.13 }).smp('thud', { g: 0.4 + p * 0.17, r: 1.35 - p * 0.17 }).tn({ f0: 230 - p * 25, f1: 62 - p * 6, d: 0.09 + p * 0.05, g: 0.35 + p * 0.08 });
     if (p > 1) s.smp('crunch', { g: 0.25 + p * 0.1, r: R(0.85, 1.1) }).ns({ f0: 2600, f1: 380, d: 0.16 + p * 0.06, g: 0.4, at: 0.012 });
     if (p > 2) { s.smp('boom', { g: 0.62, r: 1.2 }).smp('snared', { g: 0.3, r: 0.8, lp: 3500 }); this.E.dip(s.t, form ? 0.4 : 0.55, 0.1, 0.16); }
@@ -104,16 +106,16 @@ export class Sfx {
         s?.smp('rim', { g: 0.5, r: 0.62 }).smp('thud', { g: 0.35 + p * 0.1, r: 1.5 }).tn({ type: 'triangle', f0: 640 - p * 70, f1: 380, d: 0.12, g: 0.22, fm: [1.83, 1.3] }).ns({ f0: 1900, f1: 900, d: 0.09, g: 0.35 }); return;
       }
       case 'swing': {
-        if (!this.ready('sw' + who, 0.04)) return; const p = e.power || 1; s = this.shot({ pan, g: 0.3 + p * 0.08, rate: (form ? 0.6 : 1) * R(0.88, 1.12), verb: 0.04 }, 1);
+        if (!this.ready('sw' + who, 0.04)) return; const p = e.power || 1; s = this.shot({ pan, g: 0.55 + p * 0.14, rate: (form ? 0.6 : 1) * R(0.88, 1.12), verb: 0.04 }, 1);
         s?.ns({ f0: 1900 - p * 330, f1: 620 - p * 90, a: 0.035 + p * 0.014, d: 0.09 + p * 0.045, g: 0.85, q: 1.7 }); if (p > 2 || form) s?.ns({ src: 'pink', f0: 420, f1: 180, a: 0.05, d: 0.2, g: 0.8 }); return;
       }
-      case 'shoot': s = this.ready('sh' + e.kind, 0.05) && this.shot({ pan, g: form ? 0.75 : 0.62, rate: (form ? 0.76 : 1) * R(0.96, 1.04), verb: 0.18 }, 2); if (s) { (KINDS[e.kind] || KINDS.gust)(s, false); if (form) s.smp('taiko', { g: 0.35 }); } return;
-      case 'projHit': s = this.ready('ph' + e.kind, 0.06) && this.shot({ pan, g: 0.62, rate: (form ? 0.8 : 1) * R(0.95, 1.05), verb: 0.2 }, 2); if (s) { (KINDS[e.kind] || KINDS.spark)(s, true); s.smp('smack', { g: 0.3 }).smp('thud', { g: 0.35, r: 1.3 }); } return;
-      case 'jump': this.shot({ pan, g: 0.3, rate: form ? 0.6 : R(0.95, 1.08), verb: 0.03 }, 0)?.ns({ f0: 500, f1: 1500, a: 0.02, d: 0.13, g: 0.6 }).tn({ f0: 170, f1: 330, d: 0.09, g: 0.16 }); return;
-      case 'land': this.shot({ pan, g: form ? 0.65 : 0.34, rate: form ? 0.62 : R(0.95, 1.1), verb: 0.06 }, form ? 1 : 0)?.smp('thud', { g: 0.55, r: 1.25 }).ns({ f0: 900, f1: 300, d: 0.1, g: 0.35 }); return;
-      case 'dash': this.shot({ pan, g: 0.42, rate: form ? 0.62 : R(0.94, 1.08), verb: 0.05 }, 1)?.ns({ f0: 2400, f1: 500, a: 0.012, d: 0.2, g: 0.75, q: 1.2 }).smp('brush', { g: 0.3 }); return;
+      case 'shoot': s = this.ready('sh' + e.kind, 0.05) && this.shot({ pan, g: (form ? 0.9 : 0.75) * (TRIM[e.kind] || 1), rate: (form ? 0.76 : 1) * R(0.96, 1.04), verb: 0.18 }, 2); if (s) { (KINDS[e.kind] || KINDS.gust)(s, false); if (form) s.smp('taiko', { g: 0.35 }); } return;
+      case 'projHit': s = this.ready('ph' + e.kind, 0.06) && this.shot({ pan, g: 0.72 * Math.sqrt(TRIM[e.kind] || 1), rate: (form ? 0.8 : 1) * R(0.95, 1.05), verb: 0.2 }, 2); if (s) { (KINDS[e.kind] || KINDS.spark)(s, true); s.smp('smack', { g: 0.3 }).smp('thud', { g: 0.35, r: 1.3 }); } return;
+      case 'jump': this.shot({ pan, g: 0.8, rate: form ? 0.6 : R(0.95, 1.08), verb: 0.03 }, 0)?.ns({ f0: 500, f1: 1500, a: 0.02, d: 0.13, g: 0.6 }).tn({ f0: 170, f1: 330, d: 0.09, g: 0.16 }); return;
+      case 'land': this.shot({ pan, g: form ? 0.75 : 0.5, rate: form ? 0.62 : R(0.95, 1.1), verb: 0.06 }, form ? 1 : 0)?.smp('thud', { g: 0.55, r: 1.25 }).ns({ f0: 900, f1: 300, d: 0.1, g: 0.35 }); return;
+      case 'dash': this.shot({ pan, g: 0.9, rate: form ? 0.62 : R(0.94, 1.08), verb: 0.05 }, 1)?.ns({ f0: 2400, f1: 500, a: 0.012, d: 0.2, g: 0.75, q: 1.2 }).smp('brush', { g: 0.3 }); return;
       case 'grab': this.shot({ pan, g: 0.6, rate: form ? 0.7 : 1, verb: 0.08 }, 2)?.smp('slap', { g: 0.6, r: 0.75 }).smp('thud', { g: 0.5, r: 1.2, at: 0.02 }).ns({ f0: 1500, f1: 600, a: 0.02, d: 0.14, g: 0.4 }); return;
-      case 'tech': this.shot({ pan, g: 0.6, verb: 0.2 }, 3)?.smp('smack', { g: 0.5, r: 1.3 }).tn({ f0: 988, d: 0.3, g: 0.2, fm: [2, 1] }).tn({ f0: 1480, d: 0.35, g: 0.18, fm: [2, 1], at: 0.055 }); return;
+      case 'tech': this.shot({ pan, g: 1.2, verb: 0.25 }, 3)?.smp('smack', { g: 0.5, r: 1.3 }).tn({ f0: 988, d: 0.3, g: 0.2, fm: [2, 1] }).tn({ f0: 1480, d: 0.35, g: 0.18, fm: [2, 1], at: 0.055 }); return;
       case 'ascend': return this.ascend(e, pan, k);
       case 'revert': F[e.by] = false; this.shot({ pan, g: 0.7, verb: 0.4 }, 4)?.ns({ src: 'pink', f0: 3000, f1: 180, a: 0.02, d: 0.9, g: 1.1 }).chord([k + 31, k + 24, k + 19, k + 12], { type: 'triangle', d: 0.45, g: 0.13, str: 0.1 }).tn({ f0: 260, f1: 48, d: 0.7, g: 0.35 }); return;
       case 'super': {
@@ -133,7 +135,7 @@ export class Sfx {
       }
       case 'fight': this.shot({ g: 1, verb: 0.35 }, 7)?.ns({ f0: 500, f1: 6000, a: 0.1, d: 0.05, g: 0.4 }).smp('crash', { g: 0.5, at: 0.12 }).smp('boom', { g: 0.75, r: 1.3, at: 0.12 }).smp('snared', { g: 0.55, at: 0.12 }).brass([k, k + 7, k + 12, k + 16, k + 19], { at: 0.12, d: 0.5, g: 0.13, br: 5500 }); return;
       case 'timeup': s = this.shot({ g: 0.8, verb: 0.35 }, 7); if (s) for (let i = 0; i < 3; i++) s.smp('anvil', { g: 0.7, r: 0.8, at: i * 0.24 }).tn({ f0: 784, d: 0.35, g: 0.2, fm: [2.76, 1], at: i * 0.24 }); return;
-      case 'roundEnd': this.shot({ g: 0.7, verb: 0.4 }, 5)?.brass([k, k + 7, k + 14], { d: 0.16, g: 0.13 }).brass([k + 5, k + 12, k + 17], { at: 0.22, d: 0.16, g: 0.13 }).brass([k, k + 7, k + 12, k + 16], { at: 0.44, d: 0.7, g: 0.13 }); return;
+      case 'roundEnd': this.shot({ g: 1.2, verb: 0.4 }, 5)?.brass([k, k + 7, k + 14], { d: 0.16, g: 0.13 }).brass([k + 5, k + 12, k + 17], { at: 0.22, d: 0.16, g: 0.13 }).brass([k, k + 7, k + 12, k + 16], { at: 0.44, d: 0.7, g: 0.13 }); return;
       case 'matchEnd': this.shot({ g: 0.85, verb: 0.45 }, 8)?.brass([k, k + 7, k + 12], { d: 0.12, g: 0.13 }).brass([k, k + 7, k + 12], { at: 0.2, d: 0.08, g: 0.11 }).brass([k - 4, k + 3, k + 8, k + 12], { at: 0.32, d: 0.3, g: 0.13 }).brass([k - 2, k + 5, k + 10, k + 14], { at: 0.68, d: 0.3, g: 0.13 }).brass([k, k + 7, k + 12, k + 16, k + 19], { at: 1.04, d: 1.2, g: 0.13 }).smp('crash', { g: 0.4, at: 1.04 }).smp('taiko', { g: 0.8, at: 1.04 }); return;
       default:
     }
@@ -150,11 +152,11 @@ export class Sfx {
   }
 
   ui(name, pitch = 1) {
-    const k = 72 + (this.E.tonic % 12), n = ALIAS[name] || name, S = (g, verb = 0.12, pri = 2) => this.shot({ g, verb }, pri), T = (s, m, o) => s?.tn({ f0: HZ(m), abs: true, ...o });
+    const k = 72 + (this.E.tonic % 12), n = ALIAS[name] || name, S = (g, verb = 0.12, pri = 2) => this.shot({ g: g * (n === 'start' ? 0.9 : 2), verb }, pri), T = (s, m, o) => s?.tn({ f0: HZ(m), abs: true, ...o });
     if (!this.ready('ui' + n, n === 'type' ? 0.028 : 0.02)) return;
     switch (n) {
       case 'type': { // dialogue blip: a tiny vowel-less syllable; pitch is a multiplier (about 0.5 low .. 2 high)
-        const f = 330 * Math.max(0.3, Math.min(4, pitch || 1)) * R(0.94, 1.07); this.shot({ g: 0.3, verb: 0.03 }, 0)?.tn({ type: 'triangle', f0: f, f1: f * R(0.86, 1.12), d: 0.055, g: 0.5, fm: [2, 0.7], abs: true }).ns({ f0: 2400, d: 0.012, g: 0.12 }); return;
+        const f = 330 * Math.max(0.3, Math.min(4, pitch || 1)) * R(0.94, 1.07); this.shot({ g: 0.75, verb: 0.03 }, 0)?.tn({ type: 'triangle', f0: f, f1: f * R(0.86, 1.12), d: 0.055, g: 0.5, fm: [2, 0.7], abs: true }).ns({ f0: 2400, d: 0.012, g: 0.12 }); return;
       }
       case 'ok': T(T(S(0.55), k, { type: 'triangle', d: 0.14, g: 0.3 }), k + 7, { type: 'triangle', d: 0.3, g: 0.3, at: 0.055 })?.smp('rim', { g: 0.35, r: 1.2 }); return;
       case 'back': T(T(S(0.5), k, { type: 'triangle', d: 0.12, g: 0.28 }), k - 5, { type: 'triangle', d: 0.22, g: 0.28, at: 0.055 }); return;
