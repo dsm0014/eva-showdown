@@ -23,7 +23,7 @@ renderer.toneMapping = THREE.NoToneMapping;
 const scene = new THREE.Scene();
 const rig = createCamera(innerWidth / innerHeight);
 const audio = createAudio();
-const applyVolumes = () => audio.setVolumes({ master: settings.master, music: settings.music, sfx: settings.sfx });
+const applyVolumes = () => { audio.setVolumes({ master: settings.master, music: settings.music, sfx: settings.sfx }); rig.setShake(settings.shake ? 1 : 0); };
 applyVolumes();
 const ui = createUI(document.getElementById('ui'), { onSound: (n, ...a) => audio.ui(n, ...a) });
 
@@ -86,11 +86,12 @@ class Match {
     for (const e of events) {
       this.fx.handle(e, this.fight, this.fighters.map((f) => f.active));
       audio.event(e); ui.hud.event(e);
-      if (e.type === 'hit') { this.stats[e.by].combo = Math.max(this.stats[e.by].combo, this.fight.state.fighters[e.on].combo || 0, this.fight.state.fighters[e.by].combo || 0); if (settings.shake) rig.shake(0.12 * (e.power || 1)); }
-      else if (e.type === 'ko') { this.slow = 1.5; if (settings.shake) rig.shake(0.7); rig.setMode('ko', { on: e.on }); }
-      else if (e.type === 'ascend') { this.stats[e.by].ascends++; rig.setMode('ascend', { by: e.by }); if (settings.shake) rig.shake(0.5); }
-      else if (e.type === 'super') rig.setMode('super', { by: e.by });
-      else if (e.type === 'fight' || e.type === 'round') rig.setMode(e.type === 'round' ? 'intro' : 'fight');
+      // The camera reads these events itself in rig.update(); here only bookkeeping.
+      if (e.type === 'hit') this.stats[e.by].combo = Math.max(this.stats[e.by].combo, this.fight.state.fighters[e.by].combo || 0);
+      else if (e.type === 'ko') this.slow = 1.5;
+      else if (e.type === 'ascend') this.stats[e.by].ascends++;
+      else if (e.type === 'round') rig.setMode('intro', { n: e.n });
+      else if (e.type === 'fight') rig.setMode('fight');
       else if (e.type === 'matchEnd') this.over = 2.2;
     }
   }
@@ -108,8 +109,6 @@ class Match {
         const ev = this.fight.events.slice(); if (ev.length) { all.push(...ev); this.onEvents(ev); }
       }
       const s = this.fight.state;
-      this.freeze = Math.max(0, (this.freeze || 0) - 1);
-      if (['super', 'ascend'].includes(rig.mode) && !s.superFreeze && s.phase === 'fight') rig.setMode('fight');
       const anyForm = s.fighters.some((f) => f.mode === 'form') && s.phase === 'fight';
       if (anyForm !== this.formMusic) { this.formMusic = anyForm; audio.music(anyForm ? 'ascend' : this.opt.stage); }
       audio.intensity(1 - Math.min(...s.fighters.map((f) => f.hp / f.maxHp)));
@@ -127,6 +126,7 @@ class Match {
 // ---------- idle scenes (menus, select, dialogue) ----------
 const idle = { slots: [null, null], cam: null };
 const cache = new Map();
+const titleShot = () => rig.setMode('select', { focus: { x: innerWidth / innerHeight > 1 ? -1.35 : 0, h: 2.2 } });
 const idleState = (facing, state = 'idle') => ({ state, t: 0, move: null, phase: 0, facing, x: 0, y: 0, vx: 0, vy: 0, mode: 'human', hitstop: 0, flash: 0, formTime: 1, front: 'surge', crouching: false });
 function clearIdle() {
   for (const s of cache.values()) s.dispose();
@@ -215,7 +215,7 @@ async function selectFighters(mode, players) {
   const pend = [null, null];
   const picks = await ui.select({ mode, players, onPreview: (i, p) => {
     clearTimeout(pend[i]);
-    pend[i] = setTimeout(() => showIdle(i, p, players === 2 ? (i ? 1.25 : -1.25) * (wide() ? 1 : 0.6) : 0, i ? -1 : 1, p?.mode || 'human'), 90);
+    pend[i] = setTimeout(() => showIdle(i, p, players === 2 ? (i ? 0.72 : -0.72) * (wide() ? 1 : 0.8) : 0, i ? -1 : 1, p?.mode || 'human'), 90);
   } });
   pend.forEach(clearTimeout); input.setTwoPlayers(false);
   return picks;
@@ -319,7 +319,7 @@ async function renderPortraits() {
 
 async function main() {
   setStage('standingsea'); showIdle(0, { id: 'wick', skin: 0, front: 'surge' }, 0, 1);
-  rig.setMode('select', { focus: { x: 0, h: 2.2 } });
+  titleShot();
   requestAnimationFrame(frame);
   if (!params.has('noportraits')) renderPortraits();
   audio.music('title');
@@ -330,7 +330,7 @@ async function main() {
   await ui.title();
   for (;;) {
     if (stageId !== 'standingsea' || !idle.slots[0]) { await ui.fade(1); clearIdle(); setStage('standingsea'); showIdle(0, { ...randomPick(), front: 'surge' }, 0, 1); await ui.fade(0); }
-    showIdle(1, null); rig.setMode('select', { focus: { x: 0, h: 2.2 } }); audio.music('title');
+    showIdle(1, null); titleShot(); audio.music('title');
     const mode = await ui.menu({ story: save.story, total: STORY.length });
     try { await ({ story, arcade, versus, training, options, howto: () => ui.howto() })[mode]?.(); }
     catch (e) { console.error(e); endMatch(); }
