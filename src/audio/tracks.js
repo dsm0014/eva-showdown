@@ -9,7 +9,7 @@ export const TRACKS = {
   title: {
     bpm: 96, root: 2, gain: 1, verb: 'hall', delay: 3, pump: 0.35, wx: [{ t: 'wind', g: 0.22 }, { t: 'rain', g: 0.012 }],
     ch: {
-      lead: { k: 'mel', v: 'brass', g: 0.95, rv: 0.35, dl: 0.15 }, low: { k: 'mel', v: 'brass', g: 0.6, rv: 0.3, br: 0.6, pan: -0.25 }, bell: { k: 'arp', v: 'glass', g: 0.4, rv: 0.5, dl: 0.35, c: 74, n: 4, pan: 0.3 },
+      lead: { k: 'mel', v: 'brass', g: 0.95, rv: 0.35, dl: 0.15 }, low: { k: 'mel', v: 'brass', g: 0.6, rv: 0.3, br: 0.6, pan: -0.25 }, bell: { k: 'arp', v: 'glass', g: 0.48, rv: 0.5, dl: 0.35, c: 74, n: 4, pan: 0.3 },
       pad: { k: 'pad', v: 'pad', g: 0.75, rv: 0.5, c: 62, n: 4, lp: 1300, wob: [0.07, 500], chorus: 1 }, choir: { k: 'pad', v: 'choir', g: 0.42, rv: 0.6, c: 64, n: 3, vowel: 'ah' },
       bass: { k: 'bass', v: 'reese', g: 0.62, lo: 26 }, ep: { k: 'comp', v: 'ep', g: 0.5, rv: 0.25, dl: 0.2, c: 65, n: 4, lay: 1 }, dr: drum(0.85), pc: drum(0.8, { lay: 1 }), rise: { k: 'mel', v: 'riser', g: 0.35, rv: 0.4 },
     },
@@ -39,8 +39,8 @@ export const TRACKS = {
   select: {
     bpm: 114, root: 4, gain: 1, verb: 'room', delay: 3, sw: 0.22, pump: 0.25, wx: [{ t: 'crackle', g: 0.03 }],
     ch: {
-      mel: { k: 'mel', v: 'flute', g: 0.75, rv: 0.4, dl: 0.25, pan: 0.1 }, brs: { k: 'comp', v: 'brass', g: 0.5, rv: 0.3, c: 66, n: 3, lay: 1, r: 0.04 }, lead: { k: 'mel', v: 'brass', g: 0.7, rv: 0.3, dl: 0.2, br: 0.8 },
-      ep: { k: 'comp', v: 'ep', g: 0.85, rv: 0.2, c: 62, n: 4, chorus: 1, pan: -0.15 }, bass: { k: 'bass', v: 'bass', g: 0.8, lo: 28, gate: 0.75, br: 1.2 }, gtr: { k: 'arp', v: 'steel', g: 0.42, c: 68, n: 4, pan: 0.45, len: 0.6, lay: 1, hp: 400 },
+      mel: { k: 'mel', v: 'flute', g: 0.83, rv: 0.4, dl: 0.25, pan: 0.1 }, brs: { k: 'comp', v: 'brass', g: 0.6, rv: 0.3, c: 66, n: 3, lay: 1, r: 0.04 }, lead: { k: 'mel', v: 'brass', g: 0.7, rv: 0.3, dl: 0.2, br: 0.8 },
+      ep: { k: 'comp', v: 'ep', g: 0.85, rv: 0.2, c: 62, n: 4, chorus: 1, pan: -0.15 }, bass: { k: 'bass', v: 'bass', g: 0.8, lo: 28, gate: 0.75, br: 1.2 }, gtr: { k: 'arp', v: 'steel', g: 0.63, c: 68, n: 4, pan: 0.45, len: 0.6, lay: 1, hp: 400 },
       dr: drum(0.9), pc: drum(0.8, { lay: 1 }),
     },
     pat: {
@@ -68,9 +68,9 @@ export const TRACKS = {
   harbor: {
     bpm: 108, root: 7, gain: 1, verb: 'room', delay: 3, sw: 0.1, pump: 0.3, wx: [{ t: 'surf', g: 0.05 }, { t: 'wind', g: 0.05 }],
     ch: {
-      str: { k: 'mel', v: 'steel', g: 0.95, rv: 0.3, dl: 0.25, pan: 0.12 }, lead: { k: 'mel', v: 'brass', g: 0.75, rv: 0.3, dl: 0.12, br: 0.75 }, arp: { k: 'arp', v: 'nylon', g: 0.7, c: 66, n: 4, pan: -0.4, rv: 0.2 },
+      str: { k: 'mel', v: 'steel', g: 1.47, rv: 0.3, dl: 0.25, pan: 0.12 }, lead: { k: 'mel', v: 'brass', g: 0.9, rv: 0.3, dl: 0.12, br: 0.75 }, arp: { k: 'arp', v: 'nylon', g: 1.05, c: 66, n: 4, pan: -0.4, rv: 0.2 },
       ep: { k: 'comp', v: 'ep', g: 0.6, rv: 0.2, c: 62, n: 4, chorus: 1 }, pad: { k: 'pad', v: 'pad', g: 0.5, c: 58, n: 3, lp: 1000, rv: 0.4 }, bass: { k: 'bass', v: 'bass', g: 0.78, lo: 28, br: 0.8 },
-      brs: { k: 'comp', v: 'brass', g: 0.5, c: 65, n: 3, lay: 2, rv: 0.3 }, dr: drum(0.85), pc: drum(1, { lay: 0 }), hi: drum(0.7, { lay: 2 }),
+      brs: { k: 'comp', v: 'brass', g: 0.65, c: 65, n: 3, lay: 2, rv: 0.3 }, dr: drum(0.85), pc: drum(1, { lay: 0 }), hi: drum(0.84, { lay: 2 }),
     },
     pat: {
       a: { k: 'X..x....X..x....', p: '......x.....x...', s: '............x...', n: 'x.oxx.oxx.oxx.ox' }, b: { k: 'X..x..x.X..x....', s: '....X.......X..o', h: 'x.xox.xox.xox.xo' },
@@ -98,8 +98,8 @@ export const TRACKS = {
   lighthouse: {
     bpm: 170, root: 11, gain: 1, verb: 'hall', delay: 6, pump: 0.4, wx: [{ t: 'rain', g: 0.03 }, { t: 'wind', g: 0.14 }],
     ch: {
-      lead: { k: 'mel', v: 'brass', g: 0.95, rv: 0.4, dl: 0.2 }, beam: { k: 'arp', v: 'lead', g: 0.42, c: 71, n: 4, len: 0.8, lp: 2400, wob: [0.18, 1500], rv: 0.25, dl: 0.35, pan: 0.2, vib: 0 }, pad: { k: 'pad', v: 'pad', g: 0.7, c: 62, n: 4, lp: 1500, wob: [0.09, 700], chorus: 1, rv: 0.4 },
-      bass: { k: 'bass', v: 'reese', g: 0.72, lo: 28 }, ep: { k: 'comp', v: 'ep', g: 0.55, c: 66, n: 4, rv: 0.3, dl: 0.25 }, choir: { k: 'pad', v: 'choir', g: 0.4, c: 66, n: 3, vowel: 'oh', rv: 0.6, lay: 2 }, dr: drum(0.85), hi: drum(0.8, { lay: 1 }), rise: { k: 'mel', v: 'riser', g: 0.35, rv: 0.3 },
+      lead: { k: 'mel', v: 'brass', g: 0.95, rv: 0.4, dl: 0.2 }, beam: { k: 'arp', v: 'lead', g: 0.71, c: 71, n: 4, len: 0.8, lp: 2400, wob: [0.18, 1500], rv: 0.25, dl: 0.35, pan: 0.2, vib: 0 }, pad: { k: 'pad', v: 'pad', g: 0.7, c: 62, n: 4, lp: 1500, wob: [0.09, 700], chorus: 1, rv: 0.4 },
+      bass: { k: 'bass', v: 'reese', g: 0.72, lo: 28 }, ep: { k: 'comp', v: 'ep', g: 0.55, c: 66, n: 4, rv: 0.3, dl: 0.25 }, choir: { k: 'pad', v: 'choir', g: 0.4, c: 66, n: 3, vowel: 'oh', rv: 0.6, lay: 2 }, dr: drum(0.85), hi: drum(0.96, { lay: 1 }), rise: { k: 'mel', v: 'riser', g: 0.35, rv: 0.3 },
     },
     kit: { s: ['snareb', 0.84, 0, 1, 0.14] },
     pat: {
@@ -128,7 +128,7 @@ export const TRACKS = {
     bpm: 98, root: 0, gain: 1, verb: 'room', delay: 3, pump: 0.45, fb: 0.28, wx: [{ t: 'dust', g: 0.14 }, { t: 'wind', g: 0.05 }],
     ch: {
       bass: { k: 'bass', v: 'growl', g: 0.62, lo: 24, drive: 2 }, sub: { k: 'bass', v: 'reese', g: 0.4, lo: 24 }, stab: { k: 'comp', v: 'brass', g: 0.55, c: 60, n: 4, rv: 0.25, r: 0.04 }, lead: { k: 'mel', v: 'brass', g: 0.85, rv: 0.3, br: 0.9, det: [-17, 0, 16] },
-      org: { k: 'comp', v: 'organ', g: 0.5, c: 65, n: 3, rv: 0.3, drive: 3, lay: 1 }, seq: { k: 'arp', v: 'bass', g: 0.26, c: 55, n: 4, len: 0.6, lay: 1, pan: 0.35, dl: 0.2, br: 1.6 }, dr: drum(0.85), mt: drum(0.95), hi: drum(0.8, { lay: 2 }),
+      org: { k: 'comp', v: 'organ', g: 0.5, c: 65, n: 3, rv: 0.3, drive: 3, lay: 1 }, seq: { k: 'arp', v: 'bass', g: 0.47, c: 55, n: 4, len: 0.6, lay: 1, pan: 0.35, dl: 0.2, br: 1.6 }, dr: drum(0.85), mt: drum(1.14), hi: drum(1.12, { lay: 2 }),
     },
     kit: { k: ['kickd', 0.9, 0, 1, 0.03], s: ['snared', 0.62, 0, 1, 0.12] },
     pat: {
@@ -157,7 +157,7 @@ export const TRACKS = {
     bpm: 80, root: 6, gain: 1, verb: 'sea', delay: 6, fb: 0.45, pump: 0.2, wx: [{ t: 'hiss', g: 0.012 }, { t: 'wind', g: 0.1, f: 900, q: 4 }],
     ch: {
       gl: { k: 'arp', v: 'glass', g: 0.75, c: 78, n: 4, rv: 0.45, dl: 0.35, pan: 0.2, dec: 0.7 }, mel: { k: 'mel', v: 'glass', g: 1.25, rv: 0.45, dl: 0.4, dec: 0.95 }, horn: { k: 'mel', v: 'brass', g: 0.75, br: 0.35, a: 0.12, r: 0.3, rv: 0.5 }, choir: { k: 'pad', v: 'choir', g: 0.5, c: 66, n: 3, vowel: 'oo', rv: 0.5, a: 1 },
-      pad: { k: 'pad', v: 'pad', g: 0.6, c: 61, n: 4, lp: 900, wob: [0.05, 400], rv: 0.4, a: 0.9 }, bass: { k: 'bass', v: 'reese', g: 0.72, lo: 28, br: 0.7 }, dr: drum(0.95), tk: drum(0.75, { lay: 1 }), sq: { k: 'arp', v: 'bell', g: 0.35, c: 66, n: 4, rv: 0.3, dl: 0.3, pan: -0.4, dec: 0.18, lay: 2 },
+      pad: { k: 'pad', v: 'pad', g: 0.6, c: 61, n: 4, lp: 900, wob: [0.05, 400], rv: 0.4, a: 0.9 }, bass: { k: 'bass', v: 'reese', g: 0.72, lo: 28, br: 0.7 }, dr: drum(0.95), tk: drum(1.2, { lay: 1 }), sq: { k: 'arp', v: 'bell', g: 0.56, c: 66, n: 4, rv: 0.3, dl: 0.3, pan: -0.4, dec: 0.18, lay: 2 },
     },
     kit: { k: ['kickd', 0.9, 0, 1, 0.1], s: ['snared', 0.52, 0, 1.12, 0.35] },
     pat: {
@@ -183,9 +183,9 @@ export const TRACKS = {
   rooftop: {
     bpm: 138, root: 9, gain: 1, verb: 'room', delay: 3, sw: 0.14, pump: 0.35, wx: [{ t: 'crackle', g: 0.09 }, { t: 'drops', g: 0.05 }],
     ch: {
-      stab: { k: 'comp', v: 'brass', g: 0.62, c: 64, n: 4, r: 0.03, a: 0.004, fd: 0.09, br: 1.3, rv: 0.2, dl: 0.4, det: [-16, 3, 14] }, lead: { k: 'mel', v: 'lead', g: 0.85, rv: 0.2, dl: 0.3, vib: 24 }, ep: { k: 'comp', v: 'ep', g: 0.7, c: 64, n: 4, chorus: 1.4, rv: 0.2, pan: -0.2 },
-      bass: { k: 'bass', v: 'bass', g: 0.85, lo: 28, br: 0.7, q: 7 }, sub: { k: 'bass', v: 'reese', g: 0.35, lo: 28, lay: 1 }, whis: { k: 'mel', v: 'flute', g: 0.35, air: 0.4, vib: 45, rv: 0.4, dl: 0.4, pan: 0.4, reed: 0 }, arp: { k: 'arp', v: 'lead', g: 0.28, c: 76, n: 4, len: 0.5, pan: 0.4, dl: 0.3, lay: 2 },
-      dr: drum(0.95), pc: drum(0.75, { lay: 1 }),
+      stab: { k: 'comp', v: 'brass', g: 0.62, c: 64, n: 4, r: 0.03, a: 0.004, fd: 0.09, br: 1.3, rv: 0.2, dl: 0.4, det: [-16, 3, 14] }, lead: { k: 'mel', v: 'lead', g: 1.02, rv: 0.2, dl: 0.3, vib: 24 }, ep: { k: 'comp', v: 'ep', g: 0.7, c: 64, n: 4, chorus: 1.4, rv: 0.2, pan: -0.2 },
+      bass: { k: 'bass', v: 'bass', g: 0.85, lo: 28, br: 0.7, q: 7 }, sub: { k: 'bass', v: 'reese', g: 0.35, lo: 28, lay: 1 }, whis: { k: 'mel', v: 'flute', g: 0.49, air: 0.4, vib: 45, rv: 0.4, dl: 0.4, pan: 0.4, reed: 0 }, arp: { k: 'arp', v: 'lead', g: 0.56, c: 76, n: 4, len: 0.5, pan: 0.4, dl: 0.3, lay: 2 },
+      dr: drum(0.95), pc: drum(0.98, { lay: 1 }),
     },
     kit: { k: ['kickb', 0.9, 0, 1, 0.03], s: ['snareb', 0.84, 0, 1, 0.1], z: ['snareb', 0.5, 0.2, 1.4, 0.2] },
     pat: {
@@ -211,9 +211,9 @@ export const TRACKS = {
   studio: {
     bpm: 134, root: 5, gain: 1, verb: 'room', delay: 6, pump: 0.12, wx: [{ t: 'hiss', g: 0.004 }],
     ch: {
-      gtr: { k: 'comp', v: 'nylon', g: 0.8, c: 62, n: 4, str: 0.012, pan: -0.3, rv: 0.15 }, vib: { k: 'mel', v: 'vibes', g: 1, rv: 0.25, dl: 0.12, pan: 0.15 }, wh: { k: 'mel', v: 'flute', g: 0.62, rv: 0.3, vib: 30, reed: 0.05, pan: -0.1 }, org: { k: 'comp', v: 'organ', g: 0.45, c: 67, n: 3, rv: 0.2, pan: 0.35 },
-      bass: { k: 'bass', v: 'bass', g: 0.85, lo: 29, br: 0.45, q: 1.5 }, bell: { k: 'arp', v: 'glass', g: 0.5, c: 84, n: 3, rv: 0.4 }, choir: { k: 'pad', v: 'choir', g: 0.55, c: 66, n: 4, vowel: 'ah', rv: 0.5, lay: 1 }, brs: { k: 'comp', v: 'brass', g: 0.42, c: 66, n: 4, rv: 0.2, lay: 1, br: 0.8, r: 0.04 },
-      dr: drum(0.9), pc: drum(0.7, { lay: 1 }), kd: drum(0.7, { lay: 2 }),
+      gtr: { k: 'comp', v: 'nylon', g: 0.8, c: 62, n: 4, str: 0.012, pan: -0.3, rv: 0.15 }, vib: { k: 'mel', v: 'vibes', g: 1.35, rv: 0.25, dl: 0.12, pan: 0.15 }, wh: { k: 'mel', v: 'flute', g: 0.84, rv: 0.3, vib: 30, reed: 0.05, pan: -0.1 }, org: { k: 'comp', v: 'organ', g: 0.85, c: 67, n: 3, rv: 0.2, pan: 0.35 },
+      bass: { k: 'bass', v: 'bass', g: 0.85, lo: 29, br: 0.45, q: 1.5 }, bell: { k: 'arp', v: 'glass', g: 0.6, c: 84, n: 3, rv: 0.4 }, choir: { k: 'pad', v: 'choir', g: 0.55, c: 66, n: 4, vowel: 'ah', rv: 0.5, lay: 1 }, brs: { k: 'comp', v: 'brass', g: 0.42, c: 66, n: 4, rv: 0.2, lay: 1, br: 0.8, r: 0.04 },
+      dr: drum(0.9), pc: drum(1.12, { lay: 1 }), kd: drum(0.7, { lay: 2 }),
     },
     kit: { k: ['kick', 0.6, 0, 1, 0.03] },
     pat: {
@@ -245,8 +245,8 @@ export const TRACKS = {
   standingsea: {
     bpm: 148, root: 0, gain: 1, verb: 'sea', delay: 6, pump: 0.4, wx: [{ t: 'surf', g: 0.17 }],
     ch: {
-      choir: { k: 'pad', v: 'choir', g: 0.95, c: 63, n: 4, vowel: 'ah', rv: 0.55, a: 1.1, r: 0.8 }, choirL: { k: 'pad', v: 'choir', g: 0.6, c: 50, n: 2, vowel: 'oh', rv: 0.4, a: 0.9, r: 0.7 }, top: { k: 'mel', v: 'choir', g: 1, vowel: 'ah', rv: 0.6, a: 0.16, r: 0.35 }, horn: { k: 'mel', v: 'brass', g: 0.85, rv: 0.4, a: 0.05, r: 0.15 },
-      bass: { k: 'bass', v: 'reese', g: 0.7, lo: 24 }, ost: { k: 'arp', v: 'pad', g: 1, a: 0.012, r: 0.05, len: 0.7, c: 60, n: 4, lp: 2400, lay: 1, rv: 0.2 }, gl: { k: 'arp', v: 'glass', g: 0.4, c: 79, n: 4, rv: 0.5, dl: 0.4, lay: 1 }, dr: drum(0.85), tk: drum(0.8), hi: drum(0.8, { lay: 2 }), rise: { k: 'mel', v: 'riser', g: 0.45, rv: 0.4 },
+      choir: { k: 'pad', v: 'choir', g: 0.95, c: 63, n: 4, vowel: 'ah', rv: 0.55, a: 1.1, r: 0.8 }, choirL: { k: 'pad', v: 'choir', g: 0.6, c: 50, n: 2, vowel: 'oh', rv: 0.4, a: 0.9, r: 0.7 }, top: { k: 'mel', v: 'choir', g: 0.75, vowel: 'ah', rv: 0.6, a: 0.16, r: 0.35 }, horn: { k: 'mel', v: 'brass', g: 0.98, rv: 0.4, a: 0.05, r: 0.15 },
+      bass: { k: 'bass', v: 'reese', g: 0.7, lo: 24 }, ost: { k: 'arp', v: 'pad', g: 2, a: 0.012, r: 0.05, len: 0.7, c: 60, n: 4, lp: 2400, lay: 1, rv: 0.2 }, gl: { k: 'arp', v: 'glass', g: 0.4, c: 79, n: 4, rv: 0.5, dl: 0.4, lay: 1 }, dr: drum(0.85), tk: drum(0.8), hi: drum(0.96, { lay: 2 }), rise: { k: 'mel', v: 'riser', g: 0.45, rv: 0.4 },
     },
     pat: {
       a: { k: 'X...x...X...x...', s: '....X.......X...', h: '..x...x...x...x.' }, b: { k: 'X..x..x.X..x..x.', s: '....X.......X..o', h: '..x...x...x...x.' }, c: { c: 'X...............', k: 'X...x...X...x...', s: '....X.......X...', h: '..x...x...x...x.' }, f: { k: 'X...x...X.......', s: '....X...x.x.xxXX', f: '........x..x..x.' },
@@ -271,8 +271,8 @@ export const TRACKS = {
   ascend: {
     bpm: 176, root: 2, gain: 1, verb: 'hall', delay: 3, pump: 0.4, wx: [{ t: 'rain', g: 0.03 }, { t: 'wind', g: 0.1 }],
     ch: {
-      lead: { k: 'mel', v: 'brass', g: 1, rv: 0.3, dl: 0.2, br: 1.2 }, har: { k: 'mel', v: 'lead', g: 0.55, rv: 0.25, pan: 0.25, dl: 0.15 }, stab: { k: 'comp', v: 'brass', g: 0.55, c: 62, n: 4, r: 0.04, a: 0.006, rv: 0.25, pan: -0.15 }, choir: { k: 'pad', v: 'choir', g: 0.7, c: 65, n: 4, vowel: 'ah', rv: 0.45, a: 0.15, r: 0.3 },
-      bass: { k: 'bass', v: 'growl', g: 0.42, lo: 26, drive: 1.6 }, sub: { k: 'bass', v: 'reese', g: 0.5, lo: 26 }, arp: { k: 'arp', v: 'lead', g: 0.33, c: 74, n: 4, len: 0.6, pan: 0.35, dl: 0.25, lay: 1, vib: 0 }, dr: drum(0.9), hi: drum(0.75, { lay: 1 }), rise: { k: 'mel', v: 'riser', g: 0.35, rv: 0.3 },
+      lead: { k: 'mel', v: 'brass', g: 1, rv: 0.3, dl: 0.2, br: 1.2 }, har: { k: 'mel', v: 'lead', g: 0.66, rv: 0.25, pan: 0.25, dl: 0.15 }, stab: { k: 'comp', v: 'brass', g: 0.55, c: 62, n: 4, r: 0.04, a: 0.006, rv: 0.25, pan: -0.15 }, choir: { k: 'pad', v: 'choir', g: 0.7, c: 65, n: 4, vowel: 'ah', rv: 0.45, a: 0.15, r: 0.3 },
+      bass: { k: 'bass', v: 'growl', g: 0.42, lo: 26, drive: 1.6 }, sub: { k: 'bass', v: 'reese', g: 0.5, lo: 26 }, arp: { k: 'arp', v: 'lead', g: 0.63, c: 74, n: 4, len: 0.6, pan: 0.35, dl: 0.25, lay: 1, vib: 0 }, dr: drum(0.9), hi: drum(0.9, { lay: 1 }), rise: { k: 'mel', v: 'riser', g: 0.35, rv: 0.3 },
     },
     kit: { s: ['snare', 0.7, 0, 1.08, 0.14] },
     pat: {
@@ -300,7 +300,7 @@ export const TRACKS = {
     bpm: 74, root: 7, gain: 1, verb: 'hall', delay: 3, sw: 0.12, pump: 0.12, wx: [{ t: 'rain', g: 0.014 }, { t: 'surf', g: 0.06 }],
     ch: {
       ep: { k: 'comp', v: 'ep', g: 1, c: 62, n: 4, chorus: 1.2, rv: 0.3, dl: 0.12, str: 0.018 }, mel: { k: 'mel', v: 'ep', g: 1.1, rv: 0.4, dl: 0.3, pan: 0.1, dec: 1.2 }, fl: { k: 'mel', v: 'flute', g: 0.75, rv: 0.5, dl: 0.2, a: 0.08 }, pad: { k: 'pad', v: 'pad', g: 0.7, c: 60, n: 4, lp: 900, wob: [0.06, 350], rv: 0.4, a: 0.8 },
-      bass: { k: 'bass', v: 'bass', g: 0.62, lo: 28, br: 0.35, q: 1.2, dec: 1 }, gl: { k: 'arp', v: 'glass', g: 0.4, c: 79, n: 4, rv: 0.5, dl: 0.3, pan: -0.3 }, dr: drum(0.7, { lay: 1 }),
+      bass: { k: 'bass', v: 'bass', g: 0.62, lo: 28, br: 0.35, q: 1.2, dec: 1 }, gl: { k: 'arp', v: 'glass', g: 0.56, c: 79, n: 4, rv: 0.5, dl: 0.3, pan: -0.3 }, dr: drum(0.91, { lay: 1 }),
     },
     kit: { k: ['kickd', 0.6, 0, 1.1, 0.05] },
     pat: { a: { k: 'X.........x.....', b: '....x.......x...', n: 'o.x.o.x.o.x.o.x.' }, b: { k: 'X......x..x.....', b: '....x..o....x..o', r: 'o...o...o...o...' }, f: { k: 'X.........x.....', b: '....x...o.oxx.xx', r: 'o...o...........' } },
@@ -316,8 +316,8 @@ export const TRACKS = {
   ending: {
     bpm: 88, root: 2, gain: 1, verb: 'hall', delay: 3, sw: 0.08, pump: 0.25, wx: [{ t: 'surf', g: 0.14 }],
     ch: {
-      ep: { k: 'comp', v: 'ep', g: 0.85, c: 64, n: 4, chorus: 1, rv: 0.25, str: 0.014 }, gtr: { k: 'arp', v: 'nylon', g: 0.75, c: 66, n: 4, pan: -0.35, rv: 0.25 }, mel: { k: 'mel', v: 'flute', g: 0.8, rv: 0.45, dl: 0.25 }, lead: { k: 'mel', v: 'brass', g: 0.85, rv: 0.4, dl: 0.2, br: 0.75 }, low: { k: 'mel', v: 'brass', g: 0.5, br: 0.5, rv: 0.3, pan: -0.25 },
-      choir: { k: 'pad', v: 'choir', g: 0.6, c: 66, n: 4, vowel: 'ah', rv: 0.6 }, pad: { k: 'pad', v: 'pad', g: 0.6, c: 62, n: 4, lp: 1200, rv: 0.4, a: 0.6 }, bass: { k: 'bass', v: 'bass', g: 0.7, lo: 28, br: 0.5, q: 1.5, dec: 0.9 }, bell: { k: 'arp', v: 'glass', g: 0.35, c: 81, n: 4, rv: 0.5, dl: 0.3, pan: 0.35 }, dr: drum(0.85), rise: { k: 'mel', v: 'riser', g: 0.3, rv: 0.4 },
+      ep: { k: 'comp', v: 'ep', g: 0.85, c: 64, n: 4, chorus: 1, rv: 0.25, str: 0.014 }, gtr: { k: 'arp', v: 'nylon', g: 1.05, c: 66, n: 4, pan: -0.35, rv: 0.25 }, mel: { k: 'mel', v: 'flute', g: 0.8, rv: 0.45, dl: 0.25 }, lead: { k: 'mel', v: 'brass', g: 0.85, rv: 0.4, dl: 0.2, br: 0.75 }, low: { k: 'mel', v: 'brass', g: 0.5, br: 0.5, rv: 0.3, pan: -0.25 },
+      choir: { k: 'pad', v: 'choir', g: 0.6, c: 66, n: 4, vowel: 'ah', rv: 0.6 }, pad: { k: 'pad', v: 'pad', g: 0.6, c: 62, n: 4, lp: 1200, rv: 0.4, a: 0.6 }, bass: { k: 'bass', v: 'bass', g: 0.7, lo: 28, br: 0.5, q: 1.5, dec: 0.9 }, bell: { k: 'arp', v: 'glass', g: 0.45, c: 81, n: 4, rv: 0.5, dl: 0.3, pan: 0.35 }, dr: drum(0.85), rise: { k: 'mel', v: 'riser', g: 0.3, rv: 0.4 },
     },
     pat: { a: { k: 'X.....x...x.....', b: '....x.......x...', n: 'o.x.o.x.o.x.o.x.' }, b: { k: 'X.....x.x.x.....', s: '....X..o....X..o', h: 'x.o.x.o.x.o.x.oo' }, c: { c: 'X...............', k: 'X.....x.x.x.....', s: '....X..o....X..o', r: 'x.o.x.o.x.o.x.o.' }, f: { k: 'X.....x.........', s: '....X..ox.x.X.xx', t: '........x.......', f: '..........x...x.' } },
     sec: {

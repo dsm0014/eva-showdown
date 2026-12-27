@@ -16,7 +16,10 @@ let inkMat = null; // ink with per-vertex width, shared by every human
 function inkM() {
   if (inkMat) return inkMat;
   inkMat = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 3 });
-  inkMat.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float inkw;').replace('#include <begin_vertex>', 'vec3 transformed = position + normalize(normal) * inkw * 0.0078;') };
+  inkMat.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float inkw;\nvarying float vFace;').replace('#include <begin_vertex>', 'vec3 transformed = position + normalize(normal) * inkw * 0.0078;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvFace = -dot(normalize(transformedNormal), normalize(-mvPosition.xyz));'); // three negates transformedNormal for BackSide
+    // cloth that skinning turned inside out would show its hull as a black patch: a real hull fragment has its normal facing away
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFace;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vFace > 0.3) discard;'); };
   inkMat.customProgramCacheKey = () => 'humanInk'; return inkMat;
 }
 

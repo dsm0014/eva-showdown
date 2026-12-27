@@ -312,7 +312,12 @@ async function options() {
   await ui.options({ ...settings }, changeSettings);
 }
 
-// ---------- portraits: rendered from the real models, a few per idle slice ----------
+// ---------- portraits: shipped as files, re-rendered from the real models by tools/portraits.cjs ----------
+function loadPortraits() {
+  const url = (id, n) => `assets/portraits/${id}-${n}.webp`, map = {};
+  for (const c of CAST) { map[c.id] = [0, 1, 2, 3].map((n) => url(c.id, n)); map[c.id].form = [0, 1, 2, 3].map((n) => url(c.id, `form${n}`)); }
+  ui.setPortraits(map);
+}
 async function renderPortraits() {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(320, 320, false); r.toneMapping = THREE.NoToneMapping;
   const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x8890b0, 1.7));
@@ -328,21 +333,18 @@ async function renderPortraits() {
     for (const c of CAST) {
       try {
         (map[c.id] ||= {})[skin] = shoot(createHuman(c.id, skin), 0.07, 2.1, idleState(1));
-        if (skin === 0) map[c.id].form = shoot(createForm(c.id, 0, 'surge'), 0.35, 6.2, { ...idleState(1), mode: 'form' });
+        map[c.id][`form${skin}`] = shoot(createForm(c.id, skin, 'eye'), 0.35, 6.2, { ...idleState(1), mode: 'form' });
       } catch (e) { console.error('portrait', c.id, skin, e); }
-      if (skin === 0) ui.setPortraits(map);
-      await new Promise((res) => setTimeout(res, match ? 250 : 16));
     }
-    ui.setPortraits(map);
   }
-  r.dispose(); r.forceContextLoss();
+  r.dispose(); r.forceContextLoss(); return map;
 }
 
 async function main() {
   setStage('standingsea'); showIdle(0, { id: 'wick', skin: 0, front: 'surge' }, 0, 1);
   titleShot();
   requestAnimationFrame(frame);
-  if (!params.has('noportraits')) renderPortraits();
+  loadPortraits();
   audio.music('title');
   if (params.has('demo')) { // ?demo=wick,voss&stage=harbor : CPU against CPU, for testing and attract footage
     const [a, b] = params.get('demo').split(','); const lv = Number(params.get('level') || 5);
@@ -358,5 +360,5 @@ async function main() {
     input.setFighting(false); input.setTwoPlayers(false);
   }
 }
-window.__game = { get match() { return match; }, renderer, scene, rig, ui, save };
+window.__game = { renderPortraits, get match() { return match; }, renderer, scene, rig, ui, save };
 main();
