@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><title>dev-world</title>
+<style>body{margin:0;background:#000;overflow:hidden}canvas{display:block}#i{position:fixed;left:8px;top:8px;font:12px monospace;color:#fff;text-shadow:0 0 3px #000;white-space:pre}</style><div id="i"></div>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+<script type="module">
+// ?match=wick,voss runs a real AI fight with the real actors (&seed=1&lv=6&meter=300)
+// ?stage=harbor&fx=hit3|ascend|super|proj:lamp|...&x1=-1.6&x2=1.6&form1=1&form2=0&mode=select&t=1.2 (freeze time)&stats=1&orbit=0
+import * as THREE from 'three';
+import { createStage } from '../src/world/stages.js';
+import { createFx } from '../src/world/fx.js';
+import { createCamera } from '../src/world/camera.js';
+import { CAST, byId } from '../src/data/cast.js';
+import { toon, ink } from '../src/actors/toon.js';
+const q = new URLSearchParams(location.search), num = (k, d) => (q.has(k) ? +q.get(k) : d);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.setSize(innerWidth, innerHeight); document.body.append(r.domElement);
+const scene = new THREE.Scene(), cam = createCamera(innerWidth / innerHeight); let stage = createStage(scene, q.get('stage') || 'harbor'); const fx = createFx(scene);
+const ids = [q.get('p1') || 'marisol', q.get('p2') || 'imke'], front = [q.get('front') || 'surge', 'eye'];
+const mk = (i) => { const s = byId[ids[i]].skins[0].human, g = new THREE.Group(), add = (geo, c, x, y, z = 0) => { const m = ink(new THREE.Mesh(geo, toon(c)), 0.02); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); };
+  add(new THREE.CapsuleGeometry(0.11, 0.55, 4, 12), s.bottom, 0.12, 0.42, 0.1); add(new THREE.CapsuleGeometry(0.11, 0.55, 4, 12), s.bottom, -0.18, 0.42, -0.1); add(new THREE.CapsuleGeometry(0.24, 0.4, 4, 16), s.top, 0, 1.1); add(new THREE.SphereGeometry(0.19, 20, 16), s.skin, 0.04, 1.62); add(new THREE.CapsuleGeometry(0.08, 0.4, 4, 10), s.accent, 0.3, 1.2, 0.25); add(new THREE.SphereGeometry(0.2, 16, 12), s.hair, -0.02, 1.7, -0.02);
+  scene.add(g); return { root: g, anchor: (n) => new THREE.Vector3(n === 'handR' ? 0.45 : 0, n === 'head' ? 1.62 : n === 'chest' ? 1.2 : 1.2, 0.2).multiplyScalar(g.scale.x).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y).add(g.position) }; };
+const actors = [mk(0), mk(1)];
+const F = (idx) => ({ idx, id: ids[idx], front: front[idx], x: num(idx ? 'x2' : 'x1', idx ? 1.6 : -1.6), y: num(idx ? 'y2' : 'y1', 0), vx: 0, vy: 0, facing: idx ? -1 : 1, mode: num(idx ? 'form2' : 'form1', 0) ? 'form' : 'human', state: 'idle', t: 0, hp: 100, maxHp: 100, meter: 100 });
+const state = { frame: 0, phase: 'fight', superFreeze: 0, fighters: [F(0), F(1)], projectiles: [] }, fight = { state, events: [] };
+const colors = ids.map((id) => ({ glow: byId[id].skins[0].form.glow, accent: byId[id].skins[0].form.accent }));
+const fxName = q.get('fx') || '', mid = { x: num('ex', 1.1), y: num('ey', 1.2) };
+const EV = { hit1: { type: 'hit', by: 0, on: 1, ...mid, power: 1, kind: 'light' }, hit2: { type: 'hit', by: 0, on: 1, ...mid, power: 2, kind: 'heavy' }, hit3: { type: 'hit', by: 0, on: 1, ...mid, power: 3, kind: 'special' }, counter: { type: 'hit', by: 0, on: 1, ...mid, power: 2, kind: 'heavy', counter: true },
+  block: { type: 'block', x: 1.1, y: 1.2, power: 2 }, ascend: { type: 'ascend', by: 0, front: front[0] }, super: { type: 'super', by: 0 }, revert: { type: 'revert', by: 0 }, ko: { type: 'ko', on: 1 }, land: { type: 'land', by: 0 }, jump: { type: 'jump', by: 0 }, dash: { type: 'dash', by: 0 }, grab: { type: 'grab', by: 0 }, tech: { type: 'tech' }, guardbreak: { type: 'guardbreak', on: 1, x: 1.4, y: 1.2 }, wallbounce: { type: 'wallbounce', x: 7.4, y: 1.5 }, swing: { type: 'swing', by: 0, power: 3 }, shoot: { type: 'shoot', by: 0, kind: 'lamp' }, projHit: { type: 'projHit', kind: q.get('kind') || 'lamp', x: 0, y: 1.2 }, fight: { type: 'fight' }, round: { type: 'round', n: 1 } };
+fx.update(0, 0, state, colors); let pid = 1, T = 0, lastFire = -9; const every = num('every', 3);
+if (q.get('mode')) cam.setMode(q.get('mode'), q.get('mode') === 'select' ? { focus: { x: num('fx0', 0), h: 1.8 } } : { by: 0 });
+function step(dt) {
+  T += dt; state.frame++; const ev = [];
+  if (T - lastFire > every) { lastFire = T; for (const n of fxName.split(',')) { if (EV[n]) ev.push({ ...EV[n] }); if (n === 'super') state.superFreeze = 45; if (n === 'ascend') state.fighters[0].state = 'ascend', state.fighters[0].t = 0, state.superFreeze = 36;
+      if (n.startsWith('proj:')) { const ks = n.slice(5).split('+'); ks.forEach((kind, i) => { const g = ['mudwave', 'gust', 'chain', 'ballLightning', 'heronmist', 'hourstone', 'stillwater', 'void'].includes(kind); state.projectiles.push({ id: pid++, owner: i % 2, kind, x: ks.length > 1 ? -5 + i * 10 / (ks.length - 1) : num('px', -0.8), y: num('py', kind === 'mudwave' ? 0.4 : 1.2), vx: num('vx', 0), vy: 0, r: num('r', 0.35), t: 0, life: num('life', every * 60 - 10), beh: q.get('beh') || (kind === 'beam' ? 'beam' : kind === 'chain' ? 'chain' : 'line'), fuse: num('fuse', 80), len: num('len', kind === 'beam' ? 6 : 3), active: true, dir: i % 2 ? -1 : 1, form: !!num('pform', 0) }); }); } } }
+  if (state.superFreeze) state.superFreeze--; const f0 = state.fighters[0]; f0.t++; if (f0.state === 'ascend' && f0.t > 36) { f0.state = 'idle'; f0.mode = 'form'; }
+  state.projectiles = state.projectiles.filter((p) => { p.t++; p.x += p.vx * dt; return p.t < p.life; });
+  state.fighters.forEach((f, i) => { const g = actors[i].root; g.position.set(f.x, f.y + Math.abs(Math.sin(T * 3 + i)) * 0.02, 0); g.rotation.y = f.facing > 0 ? -0.4 : Math.PI + 0.4; g.scale.setScalar(f.mode === 'form' ? 1.85 : 1); });
+  for (const e of ev) fx.handle(e, fight, actors); fx.update(dt, T, state, colors); cam.update(dt, state, ev, T); stage.update(dt, T, cam.camera);
+}
+let live = null;
+if (q.get('match')) {
+  const [{ createFight }, { createAI }, { createHuman }, { createForm }] = await Promise.all(['../src/sim/fight.js', '../src/sim/ai.js', '../src/actors/human.js', '../src/actors/form.js'].map((u) => import(u)));
+  const [a, b] = q.get('match').split(','), fg = createFight({ p1: { id: a, front: front[0] }, p2: { id: b, front: front[1] }, rounds: 2, time: 99, seed: num('seed', 1), training: false }), ai = [0, 1].map((i) => createAI({ level: num('lv', 6), seed: num('seed', 1) + i }));
+  actors.forEach((x) => { x.root.visible = false; }); const rigs = [a, b].map((id, i) => { const h = createHuman(id, 0), f = createForm(id, 0, front[i]); scene.add(h.root, f.root); return { h, f }; });
+  const cols = [a, b].map((id) => { const p = byId[id].skins[0].form; return { glow: new THREE.Color(p.glow), accent: new THREE.Color(p.accent) }; }); if (q.has('meter')) fg.state.fighters.forEach((f) => { f.meter = num('meter', 300); }); const log = {};
+  live = { fg, log, step(dt) { T += dt; fg.step(ai[0].think(fg, 0), ai[1].think(fg, 1)); const ev = fg.events.slice(), S = fg.state; const act = rigs.map((r2, i) => (S.fighters[i].mode === 'form' ? r2.f : r2.h)); for (const e of ev) { log[e.type] = (log[e.type] || 0) + 1; fx.handle(e, fg, act); }
+    S.fighters.forEach((f, i) => { const r2 = rigs[i], F2 = f.mode === 'form'; r2.h.root.visible = !F2; r2.f.root.visible = F2; act[i].root.position.set(f.x, f.y, 0); act[i].update(f, dt, T); act[i].setFlash(Math.min(1, f.flash || 0)); }); fx.update(dt, T, S, cols); cam.update(dt, S, ev, T); stage.update(dt, T, cam.camera); return ev; } };
+}
+window.dev = { step: (dt) => (live ? live.step(dt) : step(dt)), live, render: () => { r.render(scene, cam.camera); return r.info.render.calls; }, state, scene, r, cam, fx, setStage(id) { stage.dispose(); stage = createStage(scene, id); }, info: () => r.info };
+if (q.has('manual')) { document.getElementById('i').remove(); } else { let last = performance.now(); r.setAnimationLoop((n) => { const dt = Math.min(0.05, (n - last) / 1000); last = n; dev.step(live ? 1 / 60 : dt); r.render(scene, cam.camera); document.getElementById('i').textContent = `${stage.id} calls ${r.info.render.calls} tris ${r.info.render.triangles}`; }); }
+addEventListener('resize', () => { r.setSize(innerWidth, innerHeight); cam.camera.aspect = innerWidth / innerHeight; });
+</script>

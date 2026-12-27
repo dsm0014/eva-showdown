@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>dev: humans</title>
+<style>html,body{margin:0;height:100%;background:#8fa6a6;overflow:hidden}canvas{display:block}#h{position:fixed;left:8px;top:6px;font:12px monospace;color:#0b0d1a}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script></head><body><div id="h"></div><script type="module">
+// ?id=wick|all|a,b  &skin=0..3|all  &state=idle &anim=jab &phase=1.3 (omit phase to play)  &facing=1|-1
+// &cam=full|face|bust|<dist>  &yaw=deg (orbit)  &row=n (per row)  &t=frames settle  &sheet=a:1.3,b:2,... (several poses of one fighter)
+import * as THREE from 'three';
+import { createHuman } from '../src/actors/human.js';
+import { CAST } from '../src/data/cast.js';
+const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d;
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); r.setPixelRatio(+get('dpr', 1)); r.shadowMap.enabled = true; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(get('bg', '#9db8b4'));
+const cam = new THREE.PerspectiveCamera(26, innerWidth / innerHeight, 0.1, 100);
+s.add(new THREE.HemisphereLight(0xfff4e0, 0x8090b0, 1.5)); const sun = new THREE.DirectionalLight(0xfff2dc, 2.2); sun.position.set(-3, 6, 5); sun.castShadow = true; sun.shadow.camera.left = -8; sun.shadow.camera.right = 8; sun.shadow.camera.top = 8; sun.shadow.camera.bottom = -8; sun.shadow.mapSize.set(2048, 2048); s.add(sun);
+const fl = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), new THREE.MeshLambertMaterial({ color: get('floor', '#86a09c') })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; s.add(fl);
+const ids = get('id', 'all') === 'all' ? CAST.map((c) => c.id) : get('id').split(','), skins = get('skin', '0') === 'all' ? [0, 1, 2, 3] : get('skin', '0').split(',').map(Number);
+const sheet = get('sheet', '').split(',').filter(Boolean).map((e) => e.split(':')); const list = [];
+for (const id of ids) for (const sk of skins) if (sheet.length) for (const e of sheet) list.push({ id, sk, e }); else list.push({ id, sk, e: null });
+const per = +get('row', Math.min(list.length, 10)), gap = +get('gap', 1.35), t0 = performance.now(), facing = +get('facing', 1);
+const LOW = { sweep: '2H', lowpoke: '2L', airkick: 'jL', airslam: 'jH' }, STATES = 'intro idle walkF walkB crouch jump dash backdash block crouchblock hit crouchhit launch knockdown getup grabbing grabbed ascend revert win lose ko'.split(' ');
+list.forEach((o, i) => { o.a = createHuman(o.id, o.sk); s.add(o.a.root); o.col = i % per; o.row = i / per | 0; o.a.root.position.set((o.col - (Math.min(per, list.length) - 1) / 2) * gap, 0, -o.row * +get('rowgap', 2.2));
+  const nm = o.e ? o.e[0] : get('anim') || get('state', 'idle'), ph = o.e ? +o.e[1] : q.has('phase') ? +get('phase') : get('state') === 'attack' || get('anim') ? null : +get('t', 60);
+  const isState = STATES.includes(nm); o.f = { state: isState ? nm : 'attack', t: 0, facing, y: 0, vx: 0, vy: 0, hitstop: 0, phase: 0, move: isState ? null : { id: LOW[nm] || '5H', anim: nm } }; o.v = ph; o.nm = nm; o.state = isState; });
+function drive(o, k) { // k = 0..1 progress through settle
+  const f = o.f; if (o.state) { f.t = Math.round((o.v ?? 60) * k); if (f.state === 'launch') { const T = 44, u = Math.min(1, f.t / T), v0 = 6.5; f.vy = v0 * (1 - 2 * u); f.y = 2.4 * 4 * u * (1 - u); } if (f.state === 'jump') { const u = Math.min(1, f.t / 42); f.vy = 7 * (1 - 2 * u); f.y = 1.6 * 4 * u * (1 - u); } if (f.state.startsWith('walk')) f.vx = f.state === 'walkF' ? 2.2 : -1.8; }
+  else { f.phase = (o.v ?? 3) * k; f.t = Math.round(f.phase * 10); if (/^j/.test(f.move.id)) f.y = 0.7; } o.a.root.position.y = f.y; }
+const N = 60; for (let i = 0; i <= N; i++) for (const o of list) { drive(o, i / N); o.a.update(o.f, 1 / 60, i / 60); } for (let i = 0; i < +get('hold', 0); i++) for (const o of list) o.a.update(o.f, 1 / 60, 1 + i / 60);
+const rows = Math.ceil(list.length / per), mode = get('cam', 'full'); let look, dist; const w = Math.min(per, list.length) * gap;
+if (mode === 'face') { const p = list[0].a.anchor('head'); look = p.clone(); dist = +get('dist', 1.0); } else if (mode === 'bust') { const p = list[0].a.anchor('chest'); look = p.clone(); dist = +get('dist', 1.9); } else { look = new THREE.Vector3(0, +get('ly', 0.95), 0); dist = +get('dist', Math.max(5.2, w / 2 / Math.tan(13 * Math.PI / 180) / cam.aspect + 0.5)); }
+const yaw = +get('yaw', 0) * Math.PI / 180, el = +get('el', 6) * Math.PI / 180; cam.position.set(look.x + Math.sin(yaw) * Math.cos(el) * dist, look.y + Math.sin(el) * dist, look.z + Math.cos(yaw) * Math.cos(el) * dist); cam.lookAt(look);
+r.info.autoReset = true; r.render(s, cam); document.getElementById('h').textContent = list.map((o) => o.id + ' ' + o.nm).slice(0, 3).join(' | ') + '  calls ' + r.info.render.calls + ' tris ' + r.info.render.triangles + '  build ' + Math.round(performance.now() - t0) + 'ms';
+window.ready = true;
+if (get('play', '0') === '1') { let last = performance.now(), T = 0; (function loop(n) { requestAnimationFrame(loop); const dt = Math.min(0.05, (n - last) / 1000 || 0.016); last = n; T += dt; for (const o of list) { const f = o.f; if (o.state) { drive(o, 1); f.t = Math.floor(T * 60); } else { const c = T % 1.4; f.phase = c < 0.25 ? c / 0.25 : c < 0.4 ? 1 + (c - 0.25) / 0.15 : c < 0.75 ? 2 + (c - 0.4) / 0.35 : 0; f.state = c < 0.75 ? 'attack' : 'idle'; f.t = Math.floor(c * 60); f.move = c < 0.75 ? { id: LOW[o.nm] || '5H', anim: o.nm } : null; } o.a.update(f, dt, T); } r.render(s, cam); })(last); }
+</script></body></html>

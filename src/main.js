@@ -78,8 +78,8 @@ class Match {
     this.fight = createFight({ p1: { id: this.picks[0].id, front: this.picks[0].front }, p2: { id: this.picks[1].id, front: this.picks[1].front },
       rounds: opt.rounds ?? settings.rounds, time: opt.training ? 0 : settings.time, seed, training: !!opt.training });
     this.ai = [opt.ai1 != null ? createAI({ level: opt.ai1, seed: seed + 1 }) : null, opt.ai2 != null ? createAI({ level: opt.ai2, seed: seed + 2 }) : null];
-    this.over = null; this.acc = 0; this.slow = 0;
-    ui.hud.show(this.picks[0], this.picks[1], { training: !!opt.training });
+    this.over = null; this.acc = 0; this.slow = 0; this.fx.clear?.();
+    ui.hud.show(this.picks[0], this.picks[1], { training: !!opt.training, rounds: opt.rounds ?? settings.rounds });
     rig.setMode('intro');
   }
   onEvents(events) {
@@ -126,7 +126,7 @@ class Match {
 // ---------- idle scenes (menus, select, dialogue) ----------
 const idle = { slots: [null, null], cam: null };
 const cache = new Map();
-const titleShot = () => rig.setMode('select', { focus: { x: innerWidth / innerHeight > 1 ? -1.35 : 0, h: 2.2 } });
+const titleShot = () => rig.setMode('select', { focus: { x: 0, h: 2.2 } });
 const idleState = (facing, state = 'idle') => ({ state, t: 0, move: null, phase: 0, facing, x: 0, y: 0, vx: 0, vy: 0, mode: 'human', hitstop: 0, flash: 0, formTime: 1, front: 'surge', crouching: false });
 function clearIdle() {
   for (const s of cache.values()) s.dispose();
@@ -146,12 +146,21 @@ function showIdle(i, pick, x, facing, mode = 'human') {
 const hide = (ft) => { ft.human.root.visible = ft.form.root.visible = false; };
 
 // ---------- main loop ----------
-let last = performance.now(), slowFrames = 0, fastFrames = 0;
+let last = performance.now(), slowFrames = 0;
+// Slide the picture so the fighter sits in the part of the screen the menu panels leave free.
+const off = { x: 0, y: 0 };
+function applyViewOffset(dt) {
+  const t = ui.viewOffset || off, k = 1 - Math.exp(-dt * 9), c = rig.camera, w = innerWidth, h = innerHeight;
+  off.x += ((t.x || 0) - off.x) * k; off.y += ((t.y || 0) - off.y) * k;
+  if (Math.abs(off.x) + Math.abs(off.y) > 0.002) c.setViewOffset(w, h, -off.x * w, -off.y * h, w, h);
+  else if (c.view?.enabled) c.clearViewOffset();
+}
 const input = createInput({
   onMenu: (b, p) => ui.input(b, p), onPause: () => pause(), onAny: () => audio.unlock(),
 });
 addEventListener('pointerdown', () => audio.unlock());
 ui.touch.onPause = () => pause();
+ui.touch.setMode?.(settings.touch);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); last = performance.now(); });
 function frame(now) {
   requestAnimationFrame(frame);
@@ -162,6 +171,7 @@ function frame(now) {
     for (const s of idle.slots) if (s) { s.st.t++; poseFighter(s.ft, s.st, dt, time); }
     rig.update(dt, null, [], time);
   }
+  applyViewOffset(dt);
   stage?.update(dt, time, rig.camera);
   renderer.render(scene, rig.camera);
   // Adaptive resolution: step down when consistently slow, never oscillate up during a match.
@@ -169,13 +179,15 @@ function frame(now) {
   if (slowFrames > 50 && dpr > 0.75) { dpr = Math.max(0.75, dpr * 0.82); slowFrames = 0; resize(); }
 }
 
+function changeSettings(next) { Object.assign(settings, next); applyVolumes(); persist(); }
+
 // ---------- pause ----------
 let pausing = false;
 async function pause() {
   if (!match || match.paused || pausing || match.over != null) return;
   pausing = true; match.paused = true; input.setFighting(false);
   const m = match, picks = m.picks;
-  const r = await ui.pause({ moves: picks.map((p) => ({ id: p.id, ...getMoves(p.id) })) });
+  const r = await ui.pause({ moves: picks.map((p) => ({ id: p.id, ...getMoves(p.id) })), settings: { ...settings }, onChange: changeSettings });
   pausing = false; input.clear();
   if (r === 'quit') { m.finish('quit'); return; }
   if (r === 'restart') { m.stats = [{ damage: 0, combo: 0, ascends: 0 }, { damage: 0, combo: 0, ascends: 0 }]; m.reset(); }
@@ -208,14 +220,20 @@ function endMatch() { match?.dispose(); match = null; }
 const alt = (pick, other) => (pick.id === other.id && pick.skin === other.skin ? { ...pick, skin: (pick.skin + 1) % 4 } : pick);
 const randomPick = (id) => ({ id: id || rand(CAST).id, skin: 0, front: rand(['surge', 'eye']) });
 
-async function selectFighters(mode, players) {
-  endMatch(); setStage('harbor'); audio.music('select'); input.setTwoPlayers(players === 2);
+async function selectFighters(mode, players, cpu = false) {
+  endMatch(); setStage('harbor'); audio.music('select'); input.setTwoPlayers(players === 2 && !cpu);
   const wide = () => innerWidth / innerHeight > 1;
-  rig.setMode('select', { focus: { x: 0, h: 1.8 } });
+  // Storm forms are nearly twice as tall and wide, so pull back and spread out while one is on show.
+  const frameSelect = () => {
+    const big = idle.slots.some((s) => s?.st.mode === 'form'), two = players === 2, gap = (big ? 1.5 : 0.72) * (wide() ? 1 : 0.8);
+    if (two) idle.slots.forEach((s, i) => { if (s) s.st.x = i ? gap : -gap; });
+    rig.setMode('select', { focus: { x: 0, h: big ? 3.7 : 1.9, w: two ? gap + (big ? 1 : 0.4) : undefined } });
+  };
+  frameSelect();
   const pend = [null, null];
-  const picks = await ui.select({ mode, players, onPreview: (i, p) => {
+  const picks = await ui.select({ mode, players, cpu, onPreview: (i, p) => {
     clearTimeout(pend[i]);
-    pend[i] = setTimeout(() => showIdle(i, p, players === 2 ? (i ? 0.72 : -0.72) * (wide() ? 1 : 0.8) : 0, i ? -1 : 1, p?.mode || 'human'), 90);
+    pend[i] = setTimeout(() => { showIdle(i, p, 0, i ? -1 : 1, p?.mode || 'human'); frameSelect(); }, 90);
   } });
   pend.forEach(clearTimeout); input.setTwoPlayers(false);
   return picks;
@@ -223,12 +241,15 @@ async function selectFighters(mode, players) {
 
 // ---------- modes ----------
 async function versus() {
+  const who = await ui.choose({ title: 'Versus', text: 'Who is on the other side of the front?', options: [{ id: 'cpu', label: 'The computer' }, { id: 'human', label: 'Two players, one keyboard or pads' }] });
+  if (!who) return;
+  const cpu = who === 'cpu';
   for (;;) {
-    let picks = await selectFighters('versus', 2); if (!picks) return;
+    let picks = await selectFighters('versus', 2, cpu); if (!picks) return;
     const st = await ui.stageSelect(); if (!st) continue;
     picks = [picks[0], alt(picks[1], picks[0])];
     for (;;) {
-      const w = await runMatch(picks[0], picks[1], { stage: st, twoPlayers: true });
+      const w = await runMatch(picks[0], picks[1], { stage: st, twoPlayers: !cpu, ai2: cpu ? settings.difficulty : null });
       if (w === 'quit') return endMatch();
       const r = await ui.result({ mode: 'versus', winner: w, stats: match.stats, picks });
       if (r === 'menu') return endMatch();
@@ -268,7 +289,7 @@ async function story() {
   for (; n < STORY.length; n++) {
     const ch = STORY[n], me = { id: ch.player, skin: 0, front: ch.front }, foe = { id: ch.foe, skin: 0, front: ch.foeFront };
     await ui.fade(1); endMatch(); clearIdle(); setStage(ch.stage); audio.music('story');
-    showIdle(0, me, -1.3, 1); showIdle(1, foe, 1.3, -1); rig.setMode('select', { focus: { x: 0, h: 2.0 } }); await ui.fade(0);
+    showIdle(0, me, -1.3, 1); showIdle(1, foe, 1.3, -1); rig.setMode('select', { focus: { x: 0, h: 2.0, w: 1.9 } }); await ui.fade(0);
     await ui.chapter({ n: n + 1, total: STORY.length, title: ch.title, text: ch.text });
     const lines = (l) => l.map(([who, side, text]) => ({ who, side, text, skin: 0 }));
     await ui.dialogue(lines(ch.before), { title: ch.title });
@@ -288,7 +309,7 @@ async function story() {
   save.story = 0; persist();
 }
 async function options() {
-  await ui.options({ ...settings }, (next) => { Object.assign(settings, next); applyVolumes(); persist(); });
+  await ui.options({ ...settings }, changeSettings);
 }
 
 // ---------- portraits: rendered from the real models, a few per idle slice ----------

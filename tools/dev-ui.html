@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>UI bench</title>
+<!-- UI test bench. ?screen=title|menu|select1|select2|selectcpu|stage|versus|chapter|dialogue|narration|ending|credits|win|lose|result|draw|pause|options|howto|choose|hud|form|training|combo|flow  &portraits=1  &touch=on  &nokeys=1 -->
+<link rel="stylesheet" href="../src/ui/style.css">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0b0d1a}#gl{position:fixed;inset:0;width:100%;height:100%}#ui{position:fixed;inset:0;overflow:hidden}</style>
+</head><body><canvas id="gl"></canvas><div id="ui"></div>
+<script type="module">
+import { createUI } from '../src/ui/ui.js';
+import { CAST } from '../src/data/cast.js';
+const q = new URLSearchParams(location.search), screen = q.get('screen') || 'title', log = (window.__log = []);
+// stand-in for the WebGL scene: sky, floor, two figures
+const cv = document.getElementById('gl');
+function scene() {
+  const g = cv.getContext('2d'), W = (cv.width = innerWidth), H = (cv.height = innerHeight), s = g.createLinearGradient(0, 0, 0, H);
+  s.addColorStop(0, '#2b5f86'); s.addColorStop(0.62, '#f3a35c'); s.addColorStop(0.621, '#7a4b36'); s.addColorStop(1, '#3b2530'); g.fillStyle = s; g.fillRect(0, 0, W, H);
+  const fig = (x, c) => { const u = Math.min(H * 0.4, W * 0.5), y = H * 0.76; g.fillStyle = c; g.strokeStyle = '#0b0d1a'; g.lineWidth = u / 40; g.beginPath(); g.roundRect(x - u * 0.16, y - u * 0.76, u * 0.32, u * 0.76, u * 0.08); g.fill(); g.stroke(); g.beginPath(); g.arc(x, y - u * 0.88, u * 0.12, 0, 7); g.fill(); g.stroke(); };
+  if (/1|title|menu|ending|win|lose/.test(screen)) fig(W / 2, '#f2b91d'); else { fig(W * 0.38, '#f2b91d'); fig(W * 0.62, '#8a4fff'); }
+}
+scene(); addEventListener('resize', scene);
+const ui = (window.ui = createUI(document.getElementById('ui'), { onSound: (n) => log.push('snd:' + n) }));
+ui.touch.onPause = () => { log.push('pause'); };
+if (q.has('touch')) ui.touch.setMode(q.get('touch'));
+function mockPortraits() {
+  const m = {}, c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), x = (n) => '#' + n.toString(16).padStart(6, '0');
+  for (const f of CAST) { m[f.id] = f.skins.map((s) => { const h = s.human; g.clearRect(0, 0, 256, 256); g.lineWidth = 7; g.strokeStyle = '#0b0d1a';
+    const blob = (col, fn) => { g.fillStyle = x(col); g.beginPath(); fn(); g.fill(); g.stroke(); };
+    blob(h.top, () => g.ellipse(128, 262, 100 * f.build.bulk, 84, 0, 0, 7)); blob(h.skin, () => g.ellipse(128, 122, 50, 60, 0, 0, 7)); blob(h.hair, () => g.ellipse(128, 78, 60, 34, 0, 0, 7)); blob(h.accent, () => g.rect(96, 186, 64, 16)); g.fillStyle = '#0b0d1a'; g.fillRect(104, 118, 10, 14); g.fillRect(142, 118, 10, 14); return c.toDataURL(); }); }
+  return m;
+}
+if (q.has('portraits')) ui.setPortraits(mockPortraits());
+// same key map as src/core/input.js
+const MENU = { KeyW: ['up', 0], KeyS: ['down', 0], KeyA: ['left', 0], KeyD: ['right', 0], KeyF: ['ok', 0], KeyG: ['back', 0], KeyH: ['alt', 0], ArrowUp: ['up', 1], ArrowDown: ['down', 1], ArrowLeft: ['left', 1], ArrowRight: ['right', 1], KeyK: ['ok', 1], KeyL: ['back', 1], Semicolon: ['alt', 1], Enter: ['ok', 0], Escape: ['back', 0], Space: ['ok', 0] };
+let two = screen === 'select2' || screen === 'flow';
+addEventListener('keydown', (e) => { const m = MENU[e.code]; if (!m) return; e.preventDefault(); ui.input(m[0], two ? m[1] : 0); });
+
+const p1 = { id: 'wick', skin: 0, front: 'surge' }, p2 = { id: 'voss', skin: 1, front: 'eye' };
+const mv = (pre) => Object.fromEntries([['Lamp Jab', 'L', 'Quick poke. Starts everything.'], ['Hip Check', 'L L', 'Second jab, a step further in.'], ['Keeper\'s Boot', 'H', 'Slow, sturdy, pushes them back.'], ['Stairwell', '↓+H', 'Launcher. Jump after it.'], ['Ankle Lantern', '↓+L', 'Low. Must be blocked crouching.'], ['Lamp Throw', 'S', 'Rolls a burning lamp along the floor. A long description that has to wrap on to the next line without pushing anything out of its box.'], ['Rising Beam', '→+S', 'Beats jumps.'], ['Trim the Wick', '↓+S', 'Counter stance.'], ['Falling Glass', 'air S', 'Dives at an angle.'], ['Collar', 'G', 'Throw. Beats blocking.'], ['One Hundred and Ninety-Nine Steps', 'S+H', 'Super. Costs one segment.'], ['<b>Escaped</b>', '→ → L', 'Dash attack.']].map((m, i) => [pre + i, { name: m[0], input: m[1], desc: m[2] }]));
+const moves = ['wick', 'voss'].map((id) => ({ id, human: mv('h'), form: mv('f') }));
+const fighter = (o) => ({ hp: 1000, maxHp: 1000, meter: 0, mode: 'human', formTime: 1, state: 'idle', move: null, combo: 0, comboDamage: 0, ...o });
+const state = (window.state = { frame: 0, phase: 'fight', round: 1, timer: 99, wins: [0, 0], winner: null, matchWinner: null, fighters: [fighter({ idx: 0 }), fighter({ idx: 1 })], projectiles: [] });
+function hud(opt = {}) { ui.hud.show(p1, p2, opt); (function f() { state.frame++; ui.hud.update(state); requestAnimationFrame(f); })(); }
+const [a, b] = state.fighters;
+const run = {
+  title: () => ui.title(), menu: () => ui.menu({ story: 3, total: 9 }),
+  select1: () => ui.select({ mode: 'arcade', players: 1, onPreview: (i, p) => log.push(['prev', i, p.id, p.skin, p.front, p.mode].join()) }),
+  select2: () => ui.select({ mode: 'versus', players: 2, onPreview: (i, p) => log.push(['prev', i, p.id, p.skin, p.front, p.mode].join()) }),
+  selectcpu: () => ui.select({ mode: 'versus', players: 2, cpu: true }),
+  stage: () => ui.stageSelect(), versus: () => ui.versus(p1, p2, 'THE STANDING SEA'),
+  chapter: () => ui.chapter({ n: 1, total: 9, title: 'THE LIGHT AT CAPE SORROW', text: 'Eleven years ago the ocean stood up and walked off. It is still standing, out past the shelf, four miles high. The storms it dropped lie asleep on the seabed like cattle. Wick Oyelaran keeps a lighthouse that no ship can reach.' }),
+  dialogue: () => ui.dialogue([{ who: 'wick', side: 'L', text: 'It has the Almanac seal on it. "The light at Cape Sorrow is to be extinguished by Friday." And it is Thursday.' }, { who: 'marisol', side: 'R', text: 'They pay me double if I put it out myself.' }, { who: null, text: 'The wind changed.' }], { title: 'THE LIGHT AT CAPE SORROW' }),
+  narration: () => ui.dialogue([{ who: null, text: 'At Cape Sorrow the light is going round, and a long way out, small, and in no hurry at all, there is a boat.' }], { title: 'STILL STANDING' }),
+  ending: () => ui.ending({ id: 'marisol', skin: 0, text: CAST[1].ending }), credits: () => ui.credits(),
+  win: () => ui.result({ mode: 'arcade', winner: 0, picks: [p1, p2], progress: [3, 7], stats: [{ damage: 1840, combo: 14, ascends: 2 }, { damage: 960, combo: 6, ascends: 1 }] }),
+  lose: () => ui.result({ mode: 'story', winner: 1, picks: [p1, p2], stats: [{ damage: 840, combo: 4, ascends: 0 }, { damage: 1960, combo: 11, ascends: 1 }] }),
+  result: () => ui.result({ mode: 'versus', winner: 1, picks: [p1, p2], stats: [{ damage: 840, combo: 4, ascends: 0 }, { damage: 1960, combo: 11, ascends: 1 }] }),
+  draw: () => ui.result({ mode: 'versus', winner: 'draw', picks: [p1, p2], stats: [{ damage: 840, combo: 4, ascends: 0 }, { damage: 1960, combo: 11, ascends: 1 }] }),
+  pause: () => { hud(); return ui.pause({ moves }); }, options: () => ui.options({ master: 0.8, music: 0.6, sfx: 0.8, difficulty: 3, rounds: 2, time: 99, shake: true, touch: 'auto' }, (s, k) => log.push('opt:' + k + '=' + s[k])), howto: () => ui.howto(),
+  choose: () => ui.choose({ title: 'Who is playing?', text: 'Versus needs an opponent.', options: [{ id: 'cpu', label: 'Fight the computer' }, { id: '2p', label: 'Two players' }] }),
+  hud: () => { hud(); state.timer = 74; Object.assign(a, { hp: 720, meter: 230 }); Object.assign(b, { hp: 410, meter: 90 }); state.wins = [1, 0]; },
+  form: () => { hud(); state.timer = 9; Object.assign(a, { mode: 'form', formTime: 0.62, hp: 520, meter: 40, guard: 60 }); Object.assign(b, { mode: 'form', formTime: 0.2, hp: 190, meter: 300, guard: 20 }); setTimeout(() => ui.hud.event({ type: 'ascend', by: 0 }), 200); },
+  training: () => { hud({ training: true }); Object.assign(a, { meter: 300, move: { name: 'Keeper\'s Boot', startup: 9, active: 4, recovery: 17 } }); },
+  combo: () => { hud(); Object.assign(a, { combo: 13, comboDamage: 412, meter: 150 }); Object.assign(b, { hp: 500, state: 'launch' }); setTimeout(() => { ui.hud.event({ type: 'hit', by: 0, on: 1, counter: true }); ui.hud.event({ type: 'guardbreak', on: 0 }); ui.hud.event({ type: q.get('ev') || 'ko', n: 1, on: 1, winner: 0 }); }, 200); },
+  flow: async () => { await ui.title(); for (;;) { const m = await ui.menu(); log.push('menu:' + m); if (m === 'howto') await ui.howto(); else if (m === 'options') await ui.options({}, () => {}); else { two = m === 'versus'; const r = await ui.select({ mode: m, players: two ? 2 : 1 }); two = false; log.push('sel:' + JSON.stringify(r)); if (!r) continue; const st = await ui.stageSelect(); log.push('stage:' + st); if (!st) continue; await ui.fade(1); const v = ui.versus(r[0], r[1] || p2, st); await v; await ui.fade(0); log.push('fight'); } } },
+};
+Promise.resolve(run[screen]?.()).then((r) => { window.__result = r; log.push('result:' + JSON.stringify(r)); });
+</script></body></html>

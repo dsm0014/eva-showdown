@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8"><title>Audio bench</title>
+<style>body{font:14px/1.5 system-ui;background:#f4ead2;color:#0b0d1a;margin:24px;max-width:1000px}button{font:inherit;margin:2px;padding:6px 10px;border:2px solid #0b0d1a;background:#fff8e6;cursor:pointer}button.on{background:#ff5b45;color:#fff}h2{margin:18px 0 4px;font-size:16px}label{margin-right:16px}table{border-collapse:collapse}td,th{padding:2px 10px;text-align:right;border-bottom:1px solid #0003}#s{white-space:pre}</style>
+<h1>Audio bench</h1><div id="s">click anything to unlock</div>
+<h2>Music</h2><div id="m"></div><div id="v"></div>
+<h2>Fight events</h2><div id="e"></div><h2>Projectiles (launch / hit)</h2><div id="p"></div><h2>UI</h2><div id="u"></div>
+<h2>Offline check</h2><button id="chk">Render and measure every track</button><table id="t"></table>
+<script type="module">
+import { createAudio } from '../src/audio/audio.js';
+import { renderTrack, songInfo, Engine } from '../src/audio/engine.js';
+import { TRACKS, TRACK_NAMES } from '../src/audio/tracks.js';
+import { Sfx, EVENTS, PROJECTILES } from '../src/audio/sfx.js';
+const $ = (i) => document.getElementById(i), au = createAudio();
+window.au = au; addEventListener('pointerdown', () => au.unlock());
+const btn = (host, label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { au.unlock(); fn(b); }; $(host).append(b); return b; };
+const mark = (b) => { document.querySelectorAll('#m button').forEach((x) => x.classList.toggle('on', x === b)); };
+for (const n of TRACK_NAMES) { const i = songInfo(n); btn('m', `${n} ${i.bpm}bpm ${i.bars}b ${i.seconds | 0}s`, (b) => { au.music(n); mark(b); }); }
+btn('m', 'stop', () => { au.music(null); mark(); });
+for (const [k, d] of [['master', 1], ['music', 1], ['sfx', 1], ['intensity', 0.5]]) { const l = document.createElement('label'), r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 1; r.step = 0.01; r.value = d; l.append(k + ' ', r); $('v').append(l); r.oninput = () => (k === 'intensity' ? au.intensity(+r.value) : au.setVolumes({ [k]: +r.value })); }
+const side = () => ({ x: Math.random() * 8 - 4 });
+for (const f of [false, true]) for (const p of [1, 2, 3]) btn('e', `hit ${p}${f ? ' form' : ''}`, () => au.event({ type: 'hit', by: 0, on: 1, power: p, form: f, ...side() }));
+btn('e', 'counter', () => au.event({ type: 'hit', by: 0, on: 1, power: 2, counter: true, ...side() }));
+for (const t of EVENTS.filter((t) => !['hit', 'shoot', 'projHit', 'ascend', 'round'].includes(t))) btn('e', t, () => au.event({ type: t, by: 0, on: 1, power: 2, ...side() }));
+for (const n of [1, 2, 3]) btn('e', 'round ' + n, () => au.event({ type: 'round', n }));
+for (const front of ['surge', 'eye']) btn('e', 'ascend ' + front, () => au.event({ type: 'ascend', by: 0, front }));
+btn('e', 'mash (voice limit)', () => { for (let i = 0; i < 80; i++) setTimeout(() => au.event({ type: ['hit', 'swing', 'block', 'shoot', 'land'][i % 5], kind: PROJECTILES[i % PROJECTILES.length], by: i % 2, power: 1 + (i % 3), ...side() }), i * 25); });
+for (const k of PROJECTILES) { btn('p', k, () => au.event({ type: 'shoot', by: 1, kind: k, x: -2 })); btn('p', 'x', () => au.event({ type: 'projHit', kind: k, x: 2 })); }
+for (const n of ['move', 'ok', 'back', 'start', 'error', 'pause', 'tick']) btn('u', n, () => au.ui(n));
+for (const p of [0.6, 1, 1.6]) btn('u', 'type ' + p, () => { for (let i = 0; i < 14; i++) setTimeout(() => au.ui('type', p), i * 55); });
+setInterval(() => { const d = au.debug; if (d.eng) $('s').textContent = `${au.state}  t=${d.eng.ctx.currentTime.toFixed(1)}  track=${d.eng.cur?.name ?? '-'}  bar=${d.eng.cur ? (d.eng.cur.pos(d.eng.ctx.currentTime) / 16 + 1) | 0 : '-'}  sfx shots=${d.fx.live.length}  limiter=${d.eng.limiter.reduction.toFixed(1)}dB`; }, 100);
+
+// --- numeric checks, also driven headlessly ---
+const db = (x) => 20 * Math.log10(x + 1e-12);
+function measure(b, from = 0, to = b.length) {
+  let peak = 0, sum = 0, bad = 0, dc = 0; const L = b.getChannelData(0), R = b.getChannelData(1), w = Math.round(b.sampleRate * 0.4); let win = 0, quiet = 99, loud = -99, blocks = [];
+  for (let i = from; i < to; i++) { const l = L[i], r = R[i]; if (!(Math.abs(l) < 9 && Math.abs(r) < 9)) { bad++; continue; } peak = Math.max(peak, Math.abs(l), Math.abs(r)); const e = (l * l + r * r) / 2; sum += e; win += e; dc += l; if ((i - from + 1) % w === 0) { const d = db(Math.sqrt(win / w)); blocks.push(d); quiet = Math.min(quiet, d); loud = Math.max(loud, d); win = 0; } }
+  return { peak: +peak.toFixed(3), rms: +db(Math.sqrt(sum / (to - from))).toFixed(1), quiet: +quiet.toFixed(1), loud: +loud.toFixed(1), dc: +(dc / (to - from)).toFixed(4), bad };
+}
+// perceptual level: low cut plus presence lift, close to broadcast K-weighting
+async function weighted(b) { const c = new OfflineAudioContext(2, b.length, b.sampleRate), s = c.createBufferSource(), h = c.createBiquadFilter(), f = c.createBiquadFilter(); s.buffer = b; h.type = 'highpass'; h.frequency.value = 60; h.Q.value = -6; f.type = 'highshelf'; f.frequency.value = 1500; f.gain.value = 4; s.connect(h).connect(f).connect(c.destination); s.start(); return measure(await c.startRendering()).rms; }
+window.TRACKS = TRACKS;
+window.checkTrack = async (n, o = {}) => {
+  const i = songInfo(n), bar = i.seconds / i.bars, st = {}, b = await renderTrack(n, { seconds: i.seconds + bar * 2, stats: st, ...o }), sr = b.sampleRate, seam = Math.round(i.seconds * sr), L = b.getChannelData(0);
+  // seam: the biggest sample-to-sample step around the loop point against the biggest anywhere, and level just before / after it
+  let any = 0, at = 0; for (let k = 1; k < L.length; k++) { const d = Math.abs(L[k] - L[k - 1]); if (d > any) any = d; if (Math.abs(k - seam) < 400 && d > at) at = d; }
+  return { name: n, ...measure(b, 0, seam), weighted: await weighted(b), seamStep: +at.toFixed(3), maxStep: +any.toFixed(3), beforeSeam: measure(b, seam - sr / 2 | 0, seam).rms, afterSeam: measure(b, seam, seam + sr / 2 | 0).rms, firstBar: measure(b, i.loopBar * bar * sr | 0, (i.loopBar + 1) * bar * sr | 0).rms, loopBar: measure(b, seam, seam + bar * sr | 0).rms, tickMs: +(st.tick / st.n).toFixed(2), tickMax: +st.max.toFixed(1), audioLoad: +(st.render / st.seconds / 10).toFixed(1) + '%' };
+};
+window.checkSfx = async (type, extra = {}, ui) => {
+  const ctx = new OfflineAudioContext(2, 44100 * 3.5, 44100), E = new Engine(ctx), S = new Sfx(E); ctx.suspend(0.01).then(() => { ui ? S.ui(type, extra) : S.event({ type, by: 0, on: 1, power: 2, x: 0, ...extra }); ctx.resume(); });
+  const b = await ctx.startRendering(); return { type: type + (extra.kind || extra.power || extra.front || ''), ...measure(b) };
+};
+window.names = { TRACK_NAMES, EVENTS, PROJECTILES }; window.gains = () => Object.fromEntries(TRACK_NAMES.map((n) => [n, TRACKS[n].gain]));
+$('chk').onclick = async () => { $('t').textContent = ''; let head = 0; for (const n of TRACK_NAMES) { const r = await checkTrack(n); if (!head++) $('t').insertAdjacentHTML('beforeend', '<tr>' + Object.keys(r).map((k) => `<th>${k}</th>`).join('') + '</tr>'); $('t').insertAdjacentHTML('beforeend', '<tr>' + Object.values(r).map((k) => `<td>${k}</td>`).join('') + '</tr>'); } };
+</script>
